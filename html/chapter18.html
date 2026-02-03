@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>[Chapter 18] 端到端案例：指令 → 流水线 → 报告（可复制）</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 01] 终端与 Unix 工作习惯：让“人类指令”天然更清晰</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 02: OpenAI Codex / Gemini CLI / Claude Code：异同、边界与选型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 03] 核心：如何写“人类指令”——把自然语言变成可执行规格</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 04: 上下文工程：让代理理解你的仓库，而不是猜</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 05: 提高可复现性——环境、依赖、数据与随机性</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 06] 计算天梯与存储：从 CPU 到多机多卡的工程现实</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 07: 脚本化：把“对话”固化成可靠命令</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 08: Makefile (或 Just/Taskfile) —— 把任务变成依赖图与默认入口</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 09: Git 与代码库卫生：让代理产物“可合并、可回滚、可审查”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 10: 提示词与项目指令管理：把“好指令”变成资产</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 11: MCP 与能力封装——把工具接进代理，把代理接进系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 12: 评测与调试：把“感觉更好”变成“指标更好”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 13: 安全、权限与成本控制——让代理可用在真实工程里</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 14: 与 GUI 程序互动：Puppeteer / Selenium / browser-use</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 15] 团队协作与知识沉淀：把个人技巧变成团队能力</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 16] 运行结果可视化与报告生成：将“运行结果”转化为“人类洞察”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter17.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 17: 代理工作流设计：从交互式到全自动的升级路径</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter18.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 18] 端到端案例：指令 → 流水线 → 报告（可复制）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="pre-CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="chapter-18">[Chapter 18] 端到端案例：指令 → 流水线 → 报告（可复制）</h1>
+<p><strong>文件</strong>：<code>chapter18-case-studies.md</code></p>
+<h2 id="181">18.1 开篇：从“对话”到“工程交付”</h2>
+<h3 id="_1">本章目标</h3>
+<p>在前面的章节中，我们已经掌握了孤立的技能点：如何写清晰的 Prompt，如何用 Makefile 封装命令，如何管理上下文。本章将这些积木搭建成房子。</p>
+<p>我们将通过四个典型的工程场景，展示如何设计<strong>端到端的工作流（End-to-End Workflow）</strong>。</p>
+<h3 id="the-delivery-triangle">核心理念：交付三角 (The Delivery Triangle)</h3>
+<p>当你向 AI 代理委派任务时，要求它交付的不仅仅是代码，而是一个完整的三角形：</p>
+<ol>
+<li><strong>代码 (Implementation)</strong>：实现功能的源码。</li>
+<li><strong>证据 (Evidence)</strong>：证明代码有效的自动化测试、日志或截图。</li>
+<li><strong>报告 (Report)</strong>：人类可读的总结，包含决策所需的上下文（性能对比、数据清单等）。</li>
+</ol>
+<blockquote>
+<p><strong>Rule of Thumb</strong>：如果 AI 无法提供“验证它自己工作的命令”，那么它的工作就是未完成的。</p>
+</blockquote>
+<hr />
+<h2 id="182-a-bug-tdd">18.2 案例 A：修 Bug（基于 TDD 的修复闭环）</h2>
+<p><strong>场景</strong>：生产环境日志显示 <code>data_parser.py</code> 在处理特定编码的 JSON 数据时抛出 <code>UnicodeDecodeError</code>。直接把报错扔给 AI 通常能修好，但容易引入回归错误（Regression）。</p>
+<h3 id="1-the-instruction">1. 结构化指令 (The Instruction)</h3>
+<p>这是你需要粘贴给 Agent 的“规格说明书”：</p>
+<div class="codehilite"><pre><span></span><code><span class="gh"># Role</span>
+资深 Python 后端工程师，擅长测试驱动开发 (TDD)。
+
+<span class="gh"># Context</span>
+文件 <span class="sb">`src/data_parser.py`</span> 在生产环境遇到 Unicode 报错。
+报错堆栈片段：`UnicodeDecodeError: &#39;utf-8&#39; codec can&#39;t decode byte 0x80...`
+
+<span class="gh"># Goal</span>
+修复该 Bug，并确保不再复发。
+
+<span class="gh"># Workflow (必须严格遵守顺序)</span>
+
+<span class="k">1.</span> <span class="gs">**阶段一：复现 (Reproduction)**</span>
+<span class="w">   </span><span class="k">-</span><span class="w"> </span>在 <span class="sb">`tests/repro/`</span> 目录下创建一个最小复现脚本 <span class="sb">`issue_repro.py`</span>。
+<span class="w">   </span><span class="k">-</span><span class="w"> </span>该脚本必须构造导致报错的二进制数据。
+<span class="w">   </span><span class="k">-</span><span class="w"> </span>运行该脚本必须 <span class="gs">**失败**</span> (Exit Code != 0)，并打印堆栈。
+
+<span class="k">2.</span> <span class="gs">**阶段二：修复 (Fix)**</span>
+<span class="w">   </span><span class="k">-</span><span class="w"> </span>修改 <span class="sb">`src/data_parser.py`</span>。
+<span class="w">   </span><span class="k">-</span><span class="w"> </span>再次运行 <span class="sb">`issue_repro.py`</span>，必须 <span class="gs">**成功**</span> (Exit Code == 0)。
+
+<span class="k">3.</span> <span class="gs">**阶段三：回归 (Regression)**</span>
+<span class="w">   </span><span class="k">-</span><span class="w"> </span>运行项目中现有的 <span class="sb">`make test`</span>，确保没有破坏其他功能。
+
+<span class="gh"># Deliverables (交付物)</span>
+
+<span class="k">1.</span> 复现脚本 <span class="sb">`tests/repro/issue_repro.py`</span>。
+<span class="k">2.</span> 修复代码的 <span class="sb">`git diff`</span>。
+<span class="k">3.</span> 一段 Markdown 总结，包含修复前后的运行结果截图或日志片段。
+</code></pre></div>
+
+<h3 id="2-the-pipeline">2. 代理的执行路径 (The Pipeline)</h3>
+<p>一个优秀的 Agent 会在终端中执行如下操作序列：</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Agent 思考：先建目录</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span>tests/repro
+
+<span class="c1"># Agent 动作：编写复现脚本</span>
+cat<span class="w"> </span><span class="s">&lt;&lt;EOF &gt; tests/repro/issue_repro.py</span>
+<span class="s">... (模拟脏数据的代码) ...</span>
+<span class="s">EOF</span>
+
+<span class="c1"># Agent 验证：确认现在是坏的</span>
+python<span class="w"> </span>tests/repro/issue_repro.py
+<span class="c1"># &gt;&gt; Output: UnicodeDecodeError (符合预期)</span>
+
+<span class="c1"># Agent 动作：修复源码</span>
+<span class="c1"># (读取 src/data_parser.py -&gt; 应用 Patch)</span>
+
+<span class="c1"># Agent 验证：确认修好了</span>
+python<span class="w"> </span>tests/repro/issue_repro.py
+<span class="c1"># &gt;&gt; Output: Success</span>
+
+<span class="c1"># Agent 验证：回归测试</span>
+make<span class="w"> </span><span class="nb">test</span>
+<span class="c1"># &gt;&gt; Output: All tests passed</span>
+</code></pre></div>
+
+<h3 id="3">3. 结果验收</h3>
+<p>你不需要细看代码，只需看 Agent 生成的报告：</p>
+<ul>
+<li>✅ <strong>复现脚本</strong>：已归档，未来可加入 CI。</li>
+<li>✅ <strong>修复逻辑</strong>：将 <code>json.loads(data)</code> 改为 <code>json.loads(data.decode('utf-8', errors='replace'))</code>。</li>
+<li>✅ <strong>副作用</strong>：无。</li>
+</ul>
+<hr />
+<h2 id="183-b">18.3 案例 B：性能优化（基准驱动与可视化）</h2>
+<p><strong>场景</strong>：核心函数 <code>compute_similarity</code> 运行太慢，需要优化。
+<strong>陷阱</strong>：AI 可能会写出一段“看起来很快”的代码，但其实结果是错的（比如悄悄降低了精度），或者只在特定条件下快。</p>
+<h3 id="1-the-instruction_1">1. 结构化指令 (The Instruction)</h3>
+<div class="codehilite"><pre><span></span><code><span class="gh"># Goal</span>
+将 <span class="sb">`src/math_ops.py`</span> 中的 <span class="sb">`compute_similarity`</span> 函数吞吐量提升至少 2 倍。
+
+<span class="gh"># Constraints</span>
+
+<span class="k">1.</span> <span class="gs">**正确性优先**</span>：优化后的函数输出必须与原函数完全一致（允许 1e-6 的浮点误差）。
+<span class="k">2.</span> <span class="gs">**基准测试**</span>：创建一个 <span class="sb">`benchmarks/perf_compare.py`</span> 脚本。
+<span class="w">   </span><span class="k">-</span><span class="w"> </span>使用 <span class="sb">`timeit`</span> 运行原函数 (Baseline) 和新函数 (Candidate) 各 100 次。
+<span class="w">   </span><span class="k">-</span><span class="w"> </span>必须涵盖不同规模的输入 (N=100, N=10000, N=1M)。
+<span class="k">3.</span> <span class="gs">**可视化**</span>：脚本运行结束后，生成一张对比图 <span class="sb">`reports/perf_v1.png`</span>。
+
+<span class="gh"># Deliverables</span>
+
+<span class="k">1.</span> 优化后的代码（建议使用 numpy 向量化或 lru_cache，视情况而定）。
+<span class="k">2.</span> 基准测试脚本。
+<span class="k">3.</span> 性能对比报告（Markdown 表格 + PNG 图片路径）。
+</code></pre></div>
+
+<h3 id="2-artifacts">2. 产物结构 (Artifacts)</h3>
+<p>Agent 完成任务后，你的文件系统应新增如下结构：</p>
+<div class="codehilite"><pre><span></span><code>project_root/
+├── src/
+│   └── math_ops.py       &lt;-- 被修改
+├── benchmarks/
+│   └── perf_compare.py   &lt;-- 新增：包含断言 assert np.allclose(...)
+└── reports/
+    ├── perf_v1.png       &lt;-- 新增：柱状图
+    └── summary.md        &lt;-- 新增：包含具体数字
+</code></pre></div>
+
+<h3 id="3_1">3. 最终报告示例</h3>
+<blockquote>
+<p><strong>Performance Summary</strong></p>
+<ul>
+<li><strong>Method</strong>: Replaced Python loop with <code>numpy.dot</code>.</li>
+<li><strong>Correctness</strong>: Verified (Max diff: 4.2e-16).</li>
+<li><strong>Speedup</strong>:<ul>
+<li>N=100: 1.2x (Overhead dominates)</li>
+<li>N=10k: <strong>45x</strong></li>
+<li>N=1M: <strong>120x</strong></li>
+</ul>
+</li>
+</ul>
+<p><img alt="Chart" src="reports/perf_v1.png" /></p>
+</blockquote>
+<hr />
+<h2 id="184-c">18.4 案例 C：批量数据处理（幂等性与可复现环境）</h2>
+<p><strong>场景</strong>：从 Web 下载 10 万张图片并调整大小。
+<strong>痛点</strong>：网络会断、脚本会崩、文件名会乱。不能让 AI 写那种“一次性脚本”。</p>
+<h3 id="1-the-instruction_2">1. 结构化指令 (The Instruction)</h3>
+<div class="codehilite"><pre><span></span><code><span class="gh"># Goal</span>
+构建一个健壮的数据处理流水线：下载 -&gt; 清洗 -&gt; Resize。
+
+<span class="gh"># Requirements (工程要求)</span>
+
+<span class="k">1.</span> <span class="gs">**断点续跑 (Idempotency)**</span>：
+<span class="w">   </span><span class="k">-</span><span class="w"> </span>脚本再次运行时，应自动跳过已存在且 Hash 校验通过的文件。
+<span class="w">   </span><span class="k">-</span><span class="w"> </span>不要重复下载。
+<span class="k">2.</span> <span class="gs">**环境隔离**</span>：
+<span class="w">   </span><span class="k">-</span><span class="w"> </span>提供 <span class="sb">`environment.yml`</span> (Conda) 或 <span class="sb">`uv.lock`</span>。
+<span class="k">3.</span> <span class="gs">**可观测性**</span>：
+<span class="w">   </span><span class="k">-</span><span class="w"> </span>使用 <span class="sb">`tqdm`</span> 显示进度条。
+<span class="w">   </span><span class="k">-</span><span class="w"> </span>所有 Warning/Error 必须记录到 <span class="sb">`logs/error.log`</span>，不要淹没在终端输出里。
+<span class="k">4.</span> <span class="gs">**资产清单 (Manifest)**</span>：
+<span class="w">   </span><span class="k">-</span><span class="w"> </span>处理结束后，生成 <span class="sb">`artifacts/data_manifest.jsonl`</span>，每行记录：`{orig_name, local_path, size, md5, status}`。
+
+<span class="gh"># Entry Point</span>
+
+<span class="k">-</span><span class="w"> </span>编写一个 <span class="sb">`Makefile`</span>，包含 <span class="sb">`make setup`</span>, <span class="sb">`make run`</span>, <span class="sb">`make clean`</span>。
+</code></pre></div>
+
+<h3 id="2-pattern">2. 关键代码模式 (Pattern)</h3>
+<p>Agent 生成的代码必须包含类似的“跳过逻辑”：</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Agent 生成的代码片段示例</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">process_file</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">target_path</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">target_path</span><span class="p">):</span>
+        <span class="c1"># 检查完整性</span>
+        <span class="k">if</span> <span class="n">check_hash</span><span class="p">(</span><span class="n">target_path</span><span class="p">):</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Skipping </span><span class="si">{</span><span class="n">target_path</span><span class="si">}</span><span class="s2">, already exists.&quot;</span><span class="p">)</span>
+            <span class="k">return</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">download_and_resize</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">target_path</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Failed </span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="3-makefile">3. Makefile 编排</h3>
+<div class="codehilite"><pre><span></span><code><span class="c"># Makefile</span>
+<span class="nf">.PHONY</span><span class="o">:</span><span class="w"> </span><span class="n">all</span> <span class="n">setup</span> <span class="n">run</span> <span class="n">verify</span>
+
+<span class="nf">setup</span><span class="o">:</span>
+<span class="w">    </span>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+
+<span class="nf">run</span><span class="o">:</span>
+<span class="w">    </span>mkdir<span class="w"> </span>-p<span class="w"> </span>data/raw<span class="w"> </span>data/processed<span class="w"> </span>logs<span class="w"> </span>artifacts
+<span class="w">    </span>python<span class="w"> </span>scripts/pipeline.py
+
+<span class="nf">verify</span><span class="o">:</span>
+<span class="c">    # 简单的冒烟测试：检查是否生成了 Manifest 且行数正确</span>
+<span class="w">    </span><span class="nb">test</span><span class="w"> </span>-f<span class="w"> </span>artifacts/data_manifest.jsonl
+<span class="w">    </span>wc<span class="w"> </span>-l<span class="w"> </span>artifacts/data_manifest.jsonl
+</code></pre></div>
+
+<hr />
+<h2 id="185-d">18.5 案例 D：网页自动化与审计（证据链）</h2>
+<p><strong>场景</strong>：验证后台系统的“用户封禁”功能。
+<strong>难点</strong>：这是 GUI 操作，没有 API 返回值。如何证明 AI 真的点了那个按钮？</p>
+<h3 id="1-the-instruction_3">1. 结构化指令 (The Instruction)</h3>
+<div class="codehilite"><pre><span></span><code><span class="gh"># Goal</span>
+使用 Playwright (Python) 验证 Admin 后台的“Ban User”功能。
+
+<span class="gh"># Steps</span>
+
+<span class="k">1.</span> 登录 (User: admin / Pass: provided_in_env)。
+<span class="k">2.</span> 导航至用户列表，搜索 &quot;test_user_001&quot;。
+<span class="k">3.</span> 点击 &quot;Ban&quot; 按钮，确认弹窗。
+<span class="k">4.</span> 验证状态标签变为 &quot;Banned&quot; (红色)。
+
+<span class="gh"># Evidence Requirements (证据链)</span>
+脚本必须在以下时刻自动截图，保存至 <span class="sb">`reports/screenshots/`</span>：
+
+<span class="k">-</span><span class="w"> </span><span class="sb">`01_login_success.png`</span>: 登录后 dashboard 加载完成。
+<span class="k">-</span><span class="w"> </span><span class="sb">`02_user_found.png`</span>: 搜索结果出现。
+<span class="k">-</span><span class="w"> </span><span class="sb">`03_ban_dialog.png`</span>: 弹窗确认前。
+<span class="k">-</span><span class="w"> </span><span class="sb">`04_success_state.png`</span>: 最终状态验证。
+
+如果中途失败，必须捕获当前屏幕为 <span class="sb">`failure_snapshot.png`</span> 并保存 HTML DOM。
+
+<span class="gh"># Output</span>
+生成一个 <span class="sb">`reports/audit_report.html`</span>，将上述图片嵌入，形成一个可展示的测试报告。
+</code></pre></div>
+
+<h3 id="2">2. 报告生成逻辑</h3>
+<p>Agent 需要编写一段简单的 HTML 生成代码，将截图串联起来。</p>
+<p><strong>生成的 <code>audit_report.html</code> 概览</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="cm">&lt;!-- Agent 生成的简单报告结构 --&gt;</span>
+<span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>Automated Audit: Ban User Function<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">&quot;step&quot;</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">h3</span><span class="p">&gt;</span>Step 1: Login<span class="p">&lt;/</span><span class="nt">h3</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">img</span> <span class="na">src</span><span class="o">=</span><span class="s">&quot;screenshots/01_login_success.png&quot;</span> <span class="na">width</span><span class="o">=</span><span class="s">&quot;600&quot;</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>Status: <span class="p">&lt;</span><span class="nt">span</span> <span class="na">style</span><span class="o">=</span><span class="s">&quot;color:green&quot;</span><span class="p">&gt;</span>OK<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+<span class="cm">&lt;!-- ... 更多步骤 ... --&gt;</span>
+</code></pre></div>
+
+<p>当你打开这个 HTML，你不需要问 AI “你测了吗？”，图片就是证据。</p>
+<hr />
+<h2 id="186">18.6 本章小结</h2>
+<p>本章展示了如何将 AI 的能力约束在工程框架内。无论任务大小，我们都遵循以下原则：</p>
+<ol>
+<li><strong>Instruction is Spec</strong>：指令要包含目标、约束、证据、交付物。</li>
+<li><strong>Code is not enough</strong>：代码必须伴随复现脚本或测试。</li>
+<li><strong>Fail loudly</strong>：通过断言、Exit Code 和日志暴露问题，而不是掩盖。</li>
+<li><strong>Artifacts matter</strong>：最终交付的是报告、清单、截图，而不仅仅是终端里的一句话“Done”。</li>
+</ol>
+<hr />
+<h2 id="187">18.7 练习题</h2>
+<h3 id="_2">基础题</h3>
+<ol>
+<li><strong>Refactor with Confidence</strong>：编写一条指令，要求 AI 重构一个 500 行的遗留 Python 函数。要求：重构前先自动生成单元测试覆盖现有逻辑，重构后通过这些测试。</li>
+<li><strong>Dockerized Script</strong>：编写指令，要求 AI 将一个依赖 <code>imagemagick</code> 和 <code>python</code> 的脚本封装进 <code>Dockerfile</code>，并提供 <code>docker run</code> 的命令，将本地目录挂载进去处理文件。</li>
+<li><strong>Log Analysis</strong>：给定一个巨大的 <code>access.log</code>，编写指令让 AI 分析 Top 10 慢请求 IP，并生成一个 Markdown 表格，要求包含 IP、平均响应时间、P99 响应时间。</li>
+</ol>
+<h3 id="_3">挑战题</h3>
+<ol start="4">
+<li><strong>Auto-Bisect Pipeline</strong>：你的项目在最近 100 个 commit 中变慢了。编写一套完整的指令，让 AI 编写一个 Check 脚本，配合 <code>git bisect run</code> 自动定位出是哪个 commit 引入了性能衰退，并输出该 commit 的 diff。</li>
+<li><strong>Flaky Test Hunter</strong>：有一个测试用例偶尔失败。编写指令，让 AI 编写一个脚本并行运行该测试 100 次，收集失败时的日志和随机种子，并尝试分析失败模式。</li>
+<li><strong>Self-Correction Loop</strong>：设计一个 Shell 脚本（作为 wrapper），它运行 AI 生成的代码。如果代码报错，脚本自动抓取 stderr，将其作为新的 Prompt 发回给 AI 要求修复，最多重试 3 次。请写出这个 Wrapper 的伪代码逻辑。</li>
+</ol>
+<details>
+<summary>点击查看练习题提示 (Hints)</summary>
+<ol>
+<li><strong>Hint</strong>: 关键在于“Approval Testing”或“Snapshot Testing”的概念。先记录旧代码对一组输入的输出，以此作为金标准。</li>
+<li><strong>Hint</strong>: 注意 User ID 的映射 (Use <code>--user $(id -u):$(id -g)</code>)，否则生成的文件全是 root 权限，无法删除。</li>
+<li><strong>Hint</strong>: 要求 AI 使用 <code>pandas</code> 或 <code>awk</code> 处理。必须定义清楚日志格式的正则表达式。</li>
+<li><strong>Hint</strong>: <code>git bisect</code> 的核心是 Check 脚本的返回值：0=好，1=坏，125=无法测试。指令要明确这一点。</li>
+<li><strong>Hint</strong>: 使用 <code>pytest-repeat</code> 或 <code>pytest-xdist</code>。收集日志需要重定向 stderr。</li>
+<li><strong>Hint</strong>: 这是一个简易的 Agent 雏形。</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="o">{</span><span class="m">1</span>..3<span class="o">}</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">   </span>python<span class="w"> </span>script.py<span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>error.log
+<span class="w">   </span><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="nv">$?</span><span class="w"> </span>-eq<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="k">break</span><span class="p">;</span><span class="w"> </span><span class="k">fi</span>
+<span class="w">   </span><span class="nv">PROMPT</span><span class="o">=</span><span class="s2">&quot;Run failed with: </span><span class="k">$(</span>cat<span class="w"> </span>error.log<span class="k">)</span><span class="s2">. Fix it.&quot;</span>
+<span class="w">   </span>call_ai<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PROMPT</span><span class="s2">&quot;</span><span class="w"> </span>&gt;<span class="w"> </span>script.py
+<span class="k">done</span>
+</code></pre></div>
+
+</details>
+<hr />
+<h2 id="188-gotchas">18.8 常见陷阱与错误 (Gotchas)</h2>
+<ol>
+<li>
+<p><strong>Mock 满天飞</strong></p>
+<ul>
+<li><strong>现象</strong>：AI 为了让测试通过，Mock 掉了所有外部依赖（数据库、API），导致测试通过了但实际代码跑不通。</li>
+<li><strong>调试</strong>：在指令中明确：“如果是集成测试，<strong>禁止 Mock</strong>，请提供 docker-compose 启动真实服务的方案”。</li>
+</ul>
+</li>
+<li>
+<p><strong>“一次性”脚本的污染</strong></p>
+<ul>
+<li><strong>现象</strong>：AI 生成的脚本硬编码了绝对路径（<code>/Users/ai/Desktop/...</code>）或产生了无法清理的临时文件。</li>
+<li><strong>调试</strong>：要求使用 <code>tempfile</code> 模块，或在 <code>Makefile</code> 中定义 <code>clean</code> 目标。要求脚本接收参数（argv）而不是硬编码路径。</li>
+</ul>
+</li>
+<li>
+<p><strong>无声的失败</strong></p>
+<ul>
+<li><strong>现象</strong>：脚本在 <code>try...except: pass</code> 中吞掉了错误，或者在 Shell 管道中使用了 <code>grep</code> 导致 exit code 丢失。</li>
+<li><strong>调试</strong>：Shell 脚本强制要求 <code>set -euo pipefail</code>。Python 脚本强制要求捕获异常并打印堆栈，最后 <code>sys.exit(1)</code>。</li>
+</ul>
+</li>
+<li>
+<p><strong>可视化误导</strong></p>
+<ul>
+<li><strong>现象</strong>：生成的图表纵坐标不是从 0 开始，或者没有单位，导致微小的差异看起来巨大。</li>
+<li><strong>调试</strong>：在指令中明确：“Y 轴必须从 0 开始”，“图表标题必须包含单位（如 ms, MB）”。</li>
+</ul>
+</li>
+</ol>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter17.html" class="nav-link prev">← Chapter 17: 代理工作流设计：从交互式到全自动的升级路径</a><a href="CLAUDE.html" class="nav-link next">Untitled →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

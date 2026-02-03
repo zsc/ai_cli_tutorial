@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>Chapter 11: MCP 与能力封装——把工具接进代理，把代理接进系统</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 01] 终端与 Unix 工作习惯：让“人类指令”天然更清晰</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 02: OpenAI Codex / Gemini CLI / Claude Code：异同、边界与选型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 03] 核心：如何写“人类指令”——把自然语言变成可执行规格</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 04: 上下文工程：让代理理解你的仓库，而不是猜</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 05: 提高可复现性——环境、依赖、数据与随机性</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 06] 计算天梯与存储：从 CPU 到多机多卡的工程现实</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 07: 脚本化：把“对话”固化成可靠命令</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 08: Makefile (或 Just/Taskfile) —— 把任务变成依赖图与默认入口</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 09: Git 与代码库卫生：让代理产物“可合并、可回滚、可审查”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 10: 提示词与项目指令管理：把“好指令”变成资产</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 11: MCP 与能力封装——把工具接进代理，把代理接进系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 12: 评测与调试：把“感觉更好”变成“指标更好”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 13: 安全、权限与成本控制——让代理可用在真实工程里</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 14: 与 GUI 程序互动：Puppeteer / Selenium / browser-use</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 15] 团队协作与知识沉淀：把个人技巧变成团队能力</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 16] 运行结果可视化与报告生成：将“运行结果”转化为“人类洞察”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter17.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 17: 代理工作流设计：从交互式到全自动的升级路径</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter18.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 18] 端到端案例：指令 → 流水线 → 报告（可复制）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="pre-CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="chapter-11-mcp">Chapter 11: MCP 与能力封装——把工具接进代理，把代理接进系统</h1>
+<p><strong>文件</strong>: <code>chapter11-mcp-and-tools.md</code></p>
+<h2 id="111">11.1 开篇：给代理装上“手”和“眼”</h2>
+<p>在本书的前半部分，我们讨论了如何通过 Prompt（人类指令）来引导 AI。然而，无论 Prompt 写得多么完美，AI 如果无法与外部世界交互，它始终只是一个被困在对话框里的“大脑”。</p>
+<p><strong>Model Context Protocol (MCP)</strong> 以及类似的工具调用标准（如 OpenAI Function Calling），代表了 AI 工程化的一个转折点：<strong>从“让 AI 生成代码给你贴”转变为“让 AI 直接调用接口去执行”</strong>。</p>
+<p>这不仅仅是技术细节的变更，更是<strong>控制权</strong>的转移。当我们将查询数据库、读取日志、发送消息的能力封装成标准化的工具（Tools）时，我们实际上是在构建一个<strong>操作系统</strong>，而 AI 是这个系统的<strong>调度器（Dispatcher）</strong>。</p>
+<p><strong>本章学习目标</strong>：</p>
+<ol>
+<li><strong>架构认知</strong>：理解 MCP 如何作为通用协议，解耦“模型端”与“资源端”，打破工具孤岛。</li>
+<li><strong>接口设计工程</strong>：掌握“Schema 即 Prompt”的心法，学习设计原子化、鲁棒性强的工具接口。</li>
+<li><strong>安全防御体系</strong>：建立分级权限、沙盒隔离与审批机制，防止 AI 成为“提权攻击”的跳板。</li>
+<li><strong>可观测性与治理</strong>：如何记录工具调用的“黑匣子”数据，以及如何维护工具的版本与生命周期。</li>
+</ol>
+<hr />
+<h2 id="112-mcp">11.2 MCP 架构全景：通用语言的诞生</h2>
+<p>在 MCP 出现之前，每个 AI 客户端（Claude Desktop, Cursor, Custom Scripts）都有自己的插件标准。这导致开发者需要为不同的平台写重复的集成代码。MCP 的核心价值在于<strong>标准化</strong>。</p>
+<h3 id="1121">11.2.1 组件拓扑图</h3>
+<p>MCP 定义了一种类似于 client-server 的架构，但这里的“Client”通常是 AI 所在的宿主环境。</p>
+<div class="codehilite"><pre><span></span><code><span class="k">[ 真实世界资源 ]       [ 工具封装层 ]          [ 宿主环境 ]             [ 大模型 ]</span>
+<span class="na">(Resources)          (MCP Server)           (MCP Client)             (Host/LLM)</span>
+
+<span class="na">+-------------+      +------------+        +--------------+        +-------------+</span>
+<span class="na">| PostgreSQL  | &lt;--&gt; |  DB Server | &lt;----&gt; |              |        |             |</span>
+<span class="na">+-------------+      +------------+        |              |        |  Claude 3.5 |</span>
+<span class="w">                                           </span><span class="na">| Claude App / | &lt;----&gt; |  Gemini 1.5 |</span>
+<span class="na">+-------------+      +------------+        | Terminal CLI |        |  GPT-4o     |</span>
+<span class="na">| Local Logs  | &lt;--&gt; | Log Server | &lt;----&gt; |              |        |             |</span>
+<span class="na">+-------------+      +------------+        +--------------+        +-------------+</span>
+<span class="w">       </span><span class="na">^                   ^                      ^                       ^</span>
+<span class="w">       </span><span class="na">|                   |                      |                       |</span>
+<span class="w">  </span><span class="na">原始数据层           适配器层               协调与路由层            决策与推理层</span>
+<span class="na">(Raw &amp; Messy)     (Clean JSON-RPC)      (Context/Auth)          (Intent/Plan)</span>
+</code></pre></div>
+
+<h3 id="1122">11.2.2 核心概念解析</h3>
+<ol>
+<li><strong>Resources (资源)</strong>：被动的数据源。类似于文件系统的 <code>read</code> 操作。MCP Server 将复杂的内部数据（如数据库行）暴露为类似文件的 URI 供 AI 读取。<ul>
+<li><em>例子</em>：<code>postgres://users/schema</code> (数据库表结构)</li>
+</ul>
+</li>
+<li><strong>Prompts (提示模板)</strong>：Server 端预置的“技能”。让 Client 可以直接拉取经过优化的 Prompt，而不是让用户每次手写。<ul>
+<li><em>例子</em>：<code>analyze-incident</code> (包含特定的调试步骤和日志查询要求的模板)</li>
+</ul>
+</li>
+<li><strong>Tools (工具)</strong>：主动的可执行函数。这是 AI 产生副作用（Side Effects）的唯一途径。<ul>
+<li><em>例子</em>：<code>execute_query</code>, <code>restart_pod</code>, <code>send_slack_message</code></li>
+</ul>
+</li>
+</ol>
+<h3 id="1123-sdk">11.2.3 为什么是“协议”而不是“SDK”？</h3>
+<p>MCP 使用 JSON-RPC over Stdio (或 HTTP/SSE)。这意味着：</p>
+<ul>
+<li><strong>语言无关</strong>：你的 MCP Server 可以用 Rust 写（高性能日志分析），Client 可以是 Electron 应用，模型可以是云端的 Python 服务。</li>
+<li><strong>本地优先</strong>：Server 可以运行在本地（localhost），直接访问你的文件系统，数据无需上传到云端第三方服务器，仅在 Client 和 LLM 交互时传递必要的摘要。</li>
+</ul>
+<hr />
+<h2 id="113-ai">11.3 能力封装三原则：设计 AI 友好的接口</h2>
+<p>把 Python 函数包装成 MCP Tool 很简单，但设计一个<strong>好用</strong>的 Tool 很难。AI 不具备人类的直觉，它完全依赖你提供的 <strong>Schema（规格说明书）</strong> 和 <strong>Return Value（反馈）</strong>。</p>
+<h3 id="schema-prompt">原则一：Schema 即 Prompt（描述不仅仅是注释）</h3>
+<p>在传统的编程中，函数的 docstring 是给开发者看的；在 MCP 中，Schema 的 <code>description</code> 是直接喂给 LLM 的 Context。</p>
+<ul>
+<li><strong>反模式（Lazy Schema）</strong>:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;search_log&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Searches logs&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;inputSchema&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;object&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;properties&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;query&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="o">*</span><span class="n">后果：AI</span><span class="w"> </span><span class="n">会不知道</span><span class="w"> </span><span class="n n-Quoted">`query`</span><span class="w"> </span><span class="n">支持正则吗？是全文匹配吗？时间范围是多少？</span><span class="o">*</span>
+</code></pre></div>
+
+<ul>
+<li><strong>最佳实践（Context-Aware Schema）</strong>:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;search_app_logs&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Search application error logs using ripgrep syntax. Use this when debugging backend 5xx errors. Queries are case-insensitive by default.&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;inputSchema&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;object&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;properties&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;pattern&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Regex pattern to search. E.g., &#39;Error.*timeout&#39;&quot;</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">&quot;limit&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;integer&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Max lines to return. Default 50. Keep it low to save context window.&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;maximum&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">200</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;pattern&quot;</span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>*优势：明确了用途（debug 5xx）、语法（ripgrep）、限制（limit）和副作用。*
+</code></pre></div>
+
+<h3 id="error-as-guidance">原则二：失败要有“语义”（Error as Guidance）</h3>
+<p>工具报错是常态。对于人类，报错可能意味着“去查文档”；对于 AI，报错必须包含“下一步该怎么做”的暗示。</p>
+<ul>
+<li><strong>场景</strong>：AI 试图读取 <code>config.yaml</code> 但文件不存在。</li>
+<li><strong>低效返回</strong>：<code>FileNotFoundError: [Errno 2] No such file or directory: 'config.yaml'</code><ul>
+<li><em>AI 反应</em>：可能会尝试 <code>config.yml</code>，或者开始幻觉。</li>
+</ul>
+</li>
+<li><strong>高效返回（捕获并增强）</strong>:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;error&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;error_code&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;FILE_NOT_FOUND&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;message&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;File &#39;config.yaml&#39; does not exist in root.&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;context&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;available_files&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;config.production.json&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;config.staging.json&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;README.md&quot;</span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;hint&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Configuration files in this repo seem to use JSON format, not YAML.&quot;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>*优势：工具主动提供了纠错线索（Hint），大大增加了 AI 自我修复的成功率。*
+</code></pre></div>
+
+<h3 id="summarization-over-dumping">原则三：输出适度（Summarization over Dumping）</h3>
+<p>AI 的上下文窗口（Context Window）是昂贵的，且输入越多，注意力越分散。</p>
+<ul>
+<li><strong>Don't</strong>: 返回 1000 行 SQL 查询结果。</li>
+<li><strong>Do</strong>: 返回前 5 行样例数据 + 统计信息（总行数、列名）。</li>
+<li><strong>策略</strong>:<ul>
+<li><strong>截断（Truncation）</strong>: 超过 2KB 自动截断，并提示 <code>... (150kb remaining, use pagination)</code>.</li>
+<li><strong>摘要（Digest）</strong>: 对于长文本，先在工具内部做一次提取（例如只返回包含 "Error" 的行），再传给 LLM。</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="114">11.4 权限、安全与防御体系</h2>
+<p>赋予 AI 调用工具的能力，本质上是在通过 API 暴露系统控制权。<strong>永远不要信任 LLM 的输出</strong>。</p>
+<h3 id="1141-human-in-the-loop">11.4.1 权限分级与“人机回环”（Human-in-the-Loop）</h3>
+<p>不要给所有工具即时执行权。建立分级制度：</p>
+<p>| 级别 | 定义 | 典型工具 | 执行策略 |</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">级别</th>
+<th style="text-align: left;">定义</th>
+<th style="text-align: left;">典型工具</th>
+<th style="text-align: left;">执行策略</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>L0</strong></td>
+<td style="text-align: left;"><strong>只读/无副作用</strong></td>
+<td style="text-align: left;"><code>read_file</code>, <code>grep</code>, <code>list_tables</code></td>
+<td style="text-align: left;"><strong>Auto-Approve</strong> (静默执行)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>L1</strong></td>
+<td style="text-align: left;"><strong>低风险/可逆</strong></td>
+<td style="text-align: left;"><code>lint_code</code>, <code>create_temp_branch</code></td>
+<td style="text-align: left;"><strong>Notify</strong> (执行后通知)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>L2</strong></td>
+<td style="text-align: left;"><strong>高风险/破坏性</strong></td>
+<td style="text-align: left;"><code>delete_file</code>, <code>drop_table</code>, <code>deploy</code></td>
+<td style="text-align: left;"><strong>Ask User</strong> (必须人工点击确认)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>工程实现</strong>：在 Client 端或 MCP 中间件层拦截 L2 级工具调用，展示具体的参数（如 <code>rm -rf /</code>），只有用户输入 <code>y</code> 后才放行。</p>
+<h3 id="1142-sandboxing">11.4.2 隔离与沙盒（Sandboxing）</h3>
+<ul>
+<li><strong>文件系统隔离</strong>：MCP Server 只能访问特定的 <code>ALLOWED_ROOT</code> 目录。任何试图访问 <code>../</code> 或 <code>/etc/</code> 的路径参数应在校验层直接拒绝。</li>
+<li><strong>网络隔离</strong>：如果工具需要 <code>curl</code>，请使用白名单（Allowlist）限制只能访问内部测试域名，禁止访问公网任意 IP。</li>
+<li><strong>容器化</strong>：最佳实践是将 MCP Server 运行在 Docker 容器中。即使 AI 发疯执行了恶意代码，也只炸掉一个容器，不影响宿主机。</li>
+</ul>
+<h3 id="1143-injection-defense">11.4.3 防注入（Injection Defense）</h3>
+<p>AI 可能会被恶意的 Prompt 注入（Prompt Injection），导致它以此身份去攻击你的系统。</p>
+<ul>
+<li><strong>严禁 Shell 拼接</strong>：<ul>
+<li><em>Bad</em>: <code>os.system(f"grep {pattern} {file}")</code> -&gt; 如果 pattern 是 <code>foo; rm -rf /</code> 就完了。</li>
+<li><em>Good</em>: <code>subprocess.run(["grep", pattern, file], shell=False)</code> -&gt; 使用参数列表，让操作系统处理转义。</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="115">11.5 可观测性：黑盒里的记录仪</h2>
+<p>当 AI 代理在后台跑了一晚上任务，第二天告诉你“失败了”，你需要知道发生了什么。</p>
+<h3 id="1151-audit-logs">11.5.1 结构化审计日志（Audit Logs）</h3>
+<p>每条工具调用都应记录以下字段：</p>
+<ol>
+<li><strong>Trace ID</strong>: 关联整个任务链。</li>
+<li><strong>Tool Name</strong>: 调用的工具。</li>
+<li><strong>Arguments</strong>: AI 传入的参数（这是分析 AI 意图的关键）。</li>
+<li><strong>Output Snapshot</strong>: 工具返回结果的摘要（前 100 字符）。</li>
+<li><strong>Latency</strong>: 耗时。</li>
+<li><strong>Error</strong>: 是否抛出异常。</li>
+</ol>
+<h3 id="1152">11.5.2 调试指标</h3>
+<ul>
+<li><strong>幻觉率（Hallucination Rate）</strong>：<code>InvalidToolCall / TotalCalls</code>。如果 AI 频繁调用不存在的工具或参数错误，说明 Schema 描述不清或 Prompt 干扰太大。</li>
+<li><strong>工具死循环</strong>：监控是否有相同的工具以相同的参数在短时间内被连续调用（例如反复 read 同一个文件 10 次）。</li>
+</ul>
+<hr />
+<h2 id="116">11.6 工具的生命周期管理</h2>
+<p>MCP 工具是代码资产，不是一次性脚本。</p>
+<ol>
+<li><strong>版本化</strong>：工具的 Schema 变更应遵循语义化版本。如果修改了必填参数，这是一个 Breaking Change，需要更新项目指令文件。</li>
+<li><strong>单元测试</strong>：是的，<strong>工具也要写测试</strong>。<ul>
+<li>测试 Schema 是否符合 JSON 标准。</li>
+<li>测试工具在边界条件（空文件、大文件、网络超时）下的返回值是否符合“语义化报错”原则。</li>
+</ul>
+</li>
+<li><strong>文档生成</strong>：可以编写脚本，自动从 MCP Server 的代码中提取 Schema，生成 <code>AVAILABLE_TOOLS.md</code>，供人类查阅。</li>
+</ol>
+<hr />
+<h2 id="117">11.7 本章小结</h2>
+<ul>
+<li><strong>MCP 是连接器</strong>：它标准化了 AI 与世界的交互方式，让工具可以跨模型、跨终端复用。</li>
+<li><strong>Schema 是核心</strong>：精心编写的 Schema 描述能大幅降低 AI 的幻觉，提高调用成功率。</li>
+<li><strong>防御性编程</strong>：假设 AI 会犯错，假设输入包含攻击代码。通过沙盒、权限分级和参数校验来构建护栏。</li>
+<li><strong>反馈即控制</strong>：工具的返回值决定了 AI 的下一步。提供清晰、有上下文的返回值和错误信息，就是在隐式地引导 AI。</li>
+</ul>
+<hr />
+<h2 id="118">11.8 练习题</h2>
+<h3 id="_1">基础题 (熟悉机制)</h3>
+<ol>
+<li><strong>架构理解</strong>：在 MCP 架构中，如果我想让 Claude 访问我本地的 SQLite 数据库，是 Claude 的服务器直接连我的数据库，还是通过某种中转？请描述数据流向。</li>
+<li><strong>Schema 优化</strong>：针对一个名为 <code>get_weather</code> 的工具，原始描述只有 "Get weather info"。请根据本章原则，重写其 JSON Schema，增加位置参数、单位参数（C/F），并在描述中加入副作用警告（如“此 API 每次调用收费”）。</li>
+<li><strong>安全判断</strong>：以下哪个工具应该被设为 L2（高风险）？<ul>
+<li>A. <code>count_lines_in_file</code></li>
+<li>B. <code>restart_production_server</code></li>
+<li>C. <code>check_website_status</code></li>
+<li>D. <code>format_json_string</code></li>
+</ul>
+</li>
+</ol>
+<h3 id="_2">挑战题 (工程设计)</h3>
+<ol start="4">
+<li><strong>设计“代码重构工具”</strong>：你需要给 AI 一个工具来修改代码。<ul>
+<li>方案 A：提供 <code>write_file(path, content)</code>，全量覆盖。</li>
+<li>方案 B：提供 <code>replace_string(path, old, new)</code>。</li>
+<li>方案 C：提供 <code>apply_patch(path, git_diff_format)</code>。</li>
+<li><strong>问题</strong>：请分析这三种方案在“Token 消耗”、“准确性”和“安全性”上的优劣，并推荐一种。</li>
+</ul>
+</li>
+<li><strong>调试循环</strong>：AI 陷入了“读取文件 -&gt; 报错文件不存在 -&gt; 再次读取文件”的死循环。作为 MCP Server 开发者，除了在 Client 端强行终止外，你能在 Server 端做什么逻辑来打破这个循环？（提示：状态记忆或错误计数）。</li>
+<li><strong>MCP 组合拳</strong>：设计一套 MCP 工具链，用于“自动化处理 GitHub Issue”。需要哪些工具？（例如：读取 Issue、读取代码、创建分支...）。请画出工具调用的理想依赖图。</li>
+</ol>
+<details>
+<summary>点击展开：练习题提示 (Hints)</summary>
+<ol>
+<li><strong>Hint</strong>: 本地优先。Claude 云端 -&gt; 本地 Client (桌面应用) -&gt; 本地 MCP Server -&gt; SQLite。数据不出本地网络，除非 AI 需要。</li>
+<li><strong>Hint</strong>: Description 应包含 "Use this to fetch real-time weather. Note: Costly API, do not call in a loop." 参数应使用 Enum 限制单位。</li>
+<li><strong>Hint</strong>: 显然是 B。涉及到服务状态变更。</li>
+<li><strong>Hint</strong>:<ul>
+<li>A: 消耗 Token 巨大，容易截断，最不推荐。</li>
+<li>B: 容易因为空格/格式问题匹配失败（Brittle）。</li>
+<li>C: 标准做法。Token 少，上下文明确，容易验证和回滚。</li>
+</ul>
+</li>
+<li><strong>Hint</strong>: 在 Server 端实现一个简单的 LRU Cache 或计数器。如果检测到最近 3 次请求参数完全一致且都报错，第四次返回特殊的 System Message："You have failed 3 times. Stop and ask the user for the correct path."</li>
+<li><strong>Hint</strong>: <code>list_issues</code> -&gt; <code>get_issue_comments</code> -&gt; <code>search_codebase</code> -&gt; <code>read_file</code> -&gt; <code>create_branch</code> -&gt; <code>commit_changes</code> -&gt; <code>create_pr</code>。注意读写分离。</li>
+</ol>
+</details>
+<hr />
+<h2 id="119-gotchas">11.9 常见陷阱与错误 (Gotchas)</h2>
+<h3 id="1-schema-schema-bloat">1. 巨大的 Schema (Schema Bloat)</h3>
+<ul>
+<li><strong>现象</strong>：定义了 50 个工具，每个工具描述都写了 500 字。</li>
+<li><strong>后果</strong>：每次对话开始前，Client 都要把这几万字的 Schema 塞进 System Prompt。这不仅贵，而且挤占了真正的对话空间，导致 AI 变笨。</li>
+<li><strong>对策</strong>：动态加载工具，或精简描述。将非必要的参数说明移到工具内部，只在报错时提示。</li>
+</ul>
+<h3 id="2-context-amnesia">2. 上下文丢失 (Context Amnesia)</h3>
+<ul>
+<li><strong>现象</strong>：工具 A 查出了数据 ID，工具 B 需要用这个 ID。但因为是两次独立的 HTTP 请求（如果是 HTTP 实现），Server 端无法知道这是同一个会话。</li>
+<li><strong>Gotcha</strong>：MCP Server 最好设计为无状态。如果必须有状态，Client 必须在每次调用时传递 <code>session_id</code> 或 <code>trace_id</code>，且 Server 需要自行维护状态存储（Redis/File）。不要假设 AI 会“记得”告诉 Server 上一步发生了什么。</li>
+</ul>
+<h3 id="3-json">3. JSON 格式噩梦</h3>
+<ul>
+<li><strong>现象</strong>：AI 生成的 JSON 参数常常少个括号，或者把字符串里的引号转义错了。</li>
+<li><strong>调试</strong>：<ul>
+<li>在 Client 端使用容错性强的 JSON Parser (如 <code>json5</code>)。</li>
+<li>在 Prompt 中强制要求 AI 输出最简单的格式，不要使用复杂的嵌套结构。</li>
+<li>如果解析失败，向 AI 返回具体的解析错误位置，通常现代模型能自我修正。</li>
+</ul>
+</li>
+</ul>
+<h3 id="4-cwd">4. 忽略了 <code>cwd</code> (当前工作目录)</h3>
+<ul>
+<li><strong>现象</strong>：你让 AI <code>ls -la</code>，它列出的是 MCP Server 所在的临时目录，而不是你的项目目录。</li>
+<li><strong>对策</strong>：MCP Server 启动时必须显式接收 <code>ROOT_DIR</code> 环境变量，并且所有文件操作都基于这个 Root 进行路径解析（Path Resolution），严禁逃逸。</li>
+</ul>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter10.html" class="nav-link prev">← Chapter 10: 提示词与项目指令管理：把“好指令”变成资产</a><a href="chapter12.html" class="nav-link next">Chapter 12: 评测与调试：把“感觉更好”变成“指标更好” →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

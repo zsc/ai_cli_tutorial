@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>Chapter 05: 提高可复现性——环境、依赖、数据与随机性</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 01] 终端与 Unix 工作习惯：让“人类指令”天然更清晰</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 02: OpenAI Codex / Gemini CLI / Claude Code：异同、边界与选型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 03] 核心：如何写“人类指令”——把自然语言变成可执行规格</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 04: 上下文工程：让代理理解你的仓库，而不是猜</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 05: 提高可复现性——环境、依赖、数据与随机性</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 06] 计算天梯与存储：从 CPU 到多机多卡的工程现实</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 07: 脚本化：把“对话”固化成可靠命令</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 08: Makefile (或 Just/Taskfile) —— 把任务变成依赖图与默认入口</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 09: Git 与代码库卫生：让代理产物“可合并、可回滚、可审查”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 10: 提示词与项目指令管理：把“好指令”变成资产</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 11: MCP 与能力封装——把工具接进代理，把代理接进系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 12: 评测与调试：把“感觉更好”变成“指标更好”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 13: 安全、权限与成本控制——让代理可用在真实工程里</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 14: 与 GUI 程序互动：Puppeteer / Selenium / browser-use</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 15] 团队协作与知识沉淀：把个人技巧变成团队能力</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 16] 运行结果可视化与报告生成：将“运行结果”转化为“人类洞察”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter17.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 17: 代理工作流设计：从交互式到全自动的升级路径</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter18.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 18] 端到端案例：指令 → 流水线 → 报告（可复制）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="pre-CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="chapter-05">Chapter 05: 提高可复现性——环境、依赖、数据与随机性</h1>
+<blockquote>
+<p><strong>本章核心论点</strong>：
+在 AI 辅助编程时代，代码生成的速度是之前的 10 倍，环境腐烂的速度也是之前的 10 倍。
+<strong>代码（Code）只是冰山一角，环境（Context）才是冰山基座。</strong>
+如果你不能一键复现运行环境，那么 AI 生成的每一行代码都是不可维护的技术债务。</p>
+</blockquote>
+<hr />
+<h2 id="051">05.1 开篇：从“在我机器上能跑”到“在任何地方能跑”</h2>
+<p>当你对 AI 说“写个脚本分析这组数据”时，你实际上是在假设一个<strong>隐形的巨大上下文</strong>：</p>
+<ul>
+<li>你假设 Python 已经装好了。</li>
+<li>你假设 <code>pandas</code> 是新版的（或者旧版的）。</li>
+<li>你假设 CUDA 驱动和 PyTorch 版本是匹配的。</li>
+<li>你假设系统里有 <code>wget</code> 或 <code>unzip</code>。</li>
+</ul>
+<p>AI 为了取悦你，通常会省略这些“琐事”，直接给出核心逻辑代码。结果就是：</p>
+<ol>
+<li><strong>依赖地狱</strong>：代码里用了 <code>pandas.DataFrame.map</code>（新版特性），而你的环境里还是 <code>applymap</code>。</li>
+<li><strong>系统差异</strong>：AI 写的路径是 <code>/tmp/data</code>（Linux），而你在 Windows 上跑。</li>
+<li><strong>幽灵依赖</strong>：代码跑通了，因为你全局环境装了 <code>requests</code>，但当你把代码发给同事，他根本跑不起来，因为 <code>requirements.txt</code> 里没有这一行。</li>
+</ol>
+<p><strong>高效使用 AI 的标志，不是它能写多复杂的算法，而是它能否交付一个“自带干粮”的工程包。</strong></p>
+<hr />
+<h2 id="052-reproducibility-ladder">05.2 可复现性天梯（Reproducibility Ladder）</h2>
+<p>在下达指令前，先根据任务性质决定你要哪一级的复现能力。等级越高，Prompt 越复杂，但健壮性越强。</p>
+<div class="codehilite"><pre><span></span><code><span class="nx">Level</span><span class="w"> </span><span class="mi">0</span><span class="p">:</span><span class="w"> </span><span class="nx">随缘复现</span><span class="w"> </span><span class="p">(</span><span class="nx">Works</span><span class="w"> </span><span class="nx">on</span><span class="w"> </span><span class="nx">My</span><span class="w"> </span><span class="nx">Machine</span><span class="p">)</span>
+<span class="w">   </span><span class="o">|--</span><span class="w"> </span><span class="nx">依赖</span><span class="err">：</span><span class="nx">全局环境</span><span class="w"> </span><span class="p">(</span><span class="nx">Global</span><span class="w"> </span><span class="nx">Env</span><span class="p">)</span>
+<span class="w">   </span><span class="o">|--</span><span class="w"> </span><span class="nx">风险</span><span class="err">：</span><span class="nx">极高</span><span class="err">。</span><span class="nx">换台机器必挂</span><span class="err">，</span><span class="nx">下周再跑必挂</span><span class="err">。</span>
+<span class="w">   </span><span class="o">|--</span><span class="w"> </span><span class="nx">适用</span><span class="err">：</span><span class="nx">一次性</span><span class="w"> </span><span class="nx">regex</span><span class="w"> </span><span class="nx">转换</span><span class="err">、</span><span class="nx">临时计算</span><span class="err">。</span>
+
+<span class="nx">Level</span><span class="w"> </span><span class="mi">1</span><span class="p">:</span><span class="w"> </span><span class="nx">声明式复现</span><span class="w"> </span><span class="p">(</span><span class="nx">Declared</span><span class="w"> </span><span class="nx">Dependencies</span><span class="p">)</span>
+<span class="w">   </span><span class="o">|--</span><span class="w"> </span><span class="nx">依赖</span><span class="err">：</span><span class="nx">requirements</span><span class="p">.</span><span class="nx">txt</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="kn">package</span><span class="p">.</span><span class="nx">json</span>
+<span class="w">   </span><span class="o">|--</span><span class="w"> </span><span class="nx">特点</span><span class="err">：</span><span class="nx">指明了库名</span><span class="err">，</span><span class="nx">但可能没锁版本</span><span class="w"> </span><span class="p">(</span><span class="nx">pandas</span><span class="w"> </span><span class="nx">vs</span><span class="w"> </span><span class="nx">pandas</span><span class="o">==</span><span class="m m-Double">2.0</span><span class="p">)</span><span class="err">。</span>
+<span class="w">   </span><span class="o">|--</span><span class="w"> </span><span class="nx">适用</span><span class="err">：</span><span class="nx">快速原型验证</span><span class="err">。</span>
+
+<span class="nx">Level</span><span class="w"> </span><span class="mi">2</span><span class="p">:</span><span class="w"> </span><span class="nx">严格锁定</span><span class="w"> </span><span class="p">(</span><span class="nx">Strict</span><span class="w"> </span><span class="nx">Locking</span><span class="p">)</span><span class="w"> </span><span class="p">&lt;</span><span class="o">---</span><span class="w"> </span><span class="p">[</span><span class="nx">推荐起步标准</span><span class="p">]</span>
+<span class="w">   </span><span class="o">|--</span><span class="w"> </span><span class="nx">依赖</span><span class="err">：</span><span class="nx">uv</span><span class="p">.</span><span class="nx">lock</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nx">poetry</span><span class="p">.</span><span class="nx">lock</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nx">conda</span><span class="o">-</span><span class="nx">lock</span><span class="p">.</span><span class="nx">yml</span>
+<span class="w">   </span><span class="o">|--</span><span class="w"> </span><span class="nx">特点</span><span class="err">：</span><span class="nx">锁定整个依赖树的哈希值</span><span class="err">。</span>
+<span class="w">   </span><span class="o">|--</span><span class="w"> </span><span class="nx">适用</span><span class="err">：</span><span class="nx">个人项目</span><span class="err">、</span><span class="nx">长期维护的脚本</span><span class="err">。</span>
+
+<span class="nx">Level</span><span class="w"> </span><span class="mi">3</span><span class="p">:</span><span class="w"> </span><span class="nx">系统隔离</span><span class="w"> </span><span class="p">(</span><span class="nx">System</span><span class="w"> </span><span class="nx">Isolation</span><span class="p">)</span><span class="w"> </span><span class="p">&lt;</span><span class="o">---</span><span class="w"> </span><span class="p">[</span><span class="nx">工程交付标准</span><span class="p">]</span>
+<span class="w">   </span><span class="o">|--</span><span class="w"> </span><span class="nx">依赖</span><span class="err">：</span><span class="nx">Dockerfile</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nx">DevContainer</span>
+<span class="w">   </span><span class="o">|--</span><span class="w"> </span><span class="nx">特点</span><span class="err">：</span><span class="nx">锁定</span><span class="w"> </span><span class="nx">OS</span><span class="w"> </span><span class="nx">库</span><span class="w"> </span><span class="p">(</span><span class="nx">apt</span><span class="o">/</span><span class="nx">yum</span><span class="p">)</span><span class="err">、</span><span class="nx">glibc</span><span class="w"> </span><span class="nx">版本</span><span class="err">、</span><span class="nx">环境变量</span><span class="err">。</span>
+<span class="w">   </span><span class="o">|--</span><span class="w"> </span><span class="nx">适用</span><span class="err">：</span><span class="nx">团队协作</span><span class="err">、</span><span class="nx">CI流水线</span><span class="err">、</span><span class="nx">生产部署</span><span class="err">。</span>
+
+<span class="nx">Level</span><span class="w"> </span><span class="mi">4</span><span class="p">:</span><span class="w"> </span><span class="nx">比特级一致</span><span class="w"> </span><span class="p">(</span><span class="nx">Bit</span><span class="o">-</span><span class="k">for</span><span class="o">-</span><span class="nx">bit</span><span class="p">)</span>
+<span class="w">   </span><span class="o">|--</span><span class="w"> </span><span class="nx">依赖</span><span class="err">：</span><span class="nx">Nix</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nx">Bazel</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">固定硬件</span>
+<span class="w">   </span><span class="o">|--</span><span class="w"> </span><span class="nx">特点</span><span class="err">：</span><span class="nx">消除二进制差异</span><span class="err">。</span>
+<span class="w">   </span><span class="o">|--</span><span class="w"> </span><span class="nx">适用</span><span class="err">：</span><span class="nx">金融核心</span><span class="err">、</span><span class="nx">科学计算基准</span><span class="err">。</span>
+</code></pre></div>
+
+<h3 id="prompt">🎯 针对不同等级的 Prompt 策略</h3>
+<ul>
+<li>
+<p><strong>Target Level 2</strong>:
+    &gt; "Don't just give me code. Generate a <code>pyproject.toml</code> using <code>uv</code> syntax. Pin all dependencies to specific versions."</p>
+</li>
+<li>
+<p><strong>Target Level 3</strong>:
+    &gt; "Wrap this solution in a <code>Dockerfile</code>. Ensure it builds on a clean <code>python:3.11-slim</code> image. Handle all system-level dependencies (like <code>libgl1</code> for opencv)."</p>
+</li>
+</ul>
+<hr />
+<h2 id="053-python-pip-conda-uv">05.3 现代 Python 依赖治理：Pip, Conda, UV</h2>
+<p>AI 的训练数据包含大量过时的 <code>pip install</code> 和 <code>requirements.txt</code> 写法。你需要强制它使用现代工具链。</p>
+<h3 id="1-uvai">1. <code>uv</code>：AI 时代的依赖利器</h3>
+<p><strong>强烈推荐</strong>。<code>uv</code> (by Astral) 是 Rust 编写的 Python 包管理器，速度极快。</p>
+<ul>
+<li><strong>为什么适合 AI 协作？</strong><ul>
+<li>AI 经常犯错，导致你需要反复重装环境。Conda 需要几分钟解决依赖，<code>uv</code> 只需要几毫秒。</li>
+<li><strong>Inline Metadata (PEP 723)</strong>：这是杀手级特性。你可以让 AI 把依赖直接写在 Python 脚本文件的头部注释里。</li>
+</ul>
+</li>
+</ul>
+<p><strong>指令示例（让 AI 写自带依赖的脚本）</strong>：</p>
+<blockquote>
+<p><strong>Instruction</strong>: Write a standalone Python script for web scraping.
+<strong>Constraint</strong>: Use <strong>PEP 723 inline script metadata</strong> to declare dependencies (<code>requests</code>, <code>beautifulsoup4</code>).
+<strong>Goal</strong>: I want to run it with a single command: <code>uv run scraper.py</code>. Do not ask me to create a venv manually.</p>
+</blockquote>
+<p><strong>AI 输出的脚本头部</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># /// script</span>
+<span class="c1"># requires-python = &quot;&gt;=3.11&quot;</span>
+<span class="c1"># dependencies = [</span>
+<span class="c1">#     &quot;requests==2.31.0&quot;,</span>
+<span class="c1">#     &quot;beautifulsoup4==4.12.2&quot;,</span>
+<span class="c1"># ]</span>
+<span class="c1"># ///</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+<span class="o">...</span>
+</code></pre></div>
+
+<h3 id="2-conda-mamba">2. Conda / Mamba：跨越语言边界</h3>
+<p>如果你做深度学习、地理信息（GDAL）、生物信息，必须用 Conda。</p>
+<ul>
+<li><strong>痛点</strong>：Conda 导出的 <code>environment.yml</code> 经常包含 <code>build string</code>（如 <code>py39_cuda11.8_0</code>），这是平台特定的。直接给同事用通常会报错。</li>
+<li><strong>Fix Prompt</strong>：
+    &gt; "Create an <code>environment.yml</code>. List only <strong>top-level dependencies</strong>. Do <strong>not</strong> include build strings or specific platform hashes. Keep it cross-platform compatible."</li>
+</ul>
+<h3 id="3">3. 锁文件的哲学</h3>
+<ul>
+<li><strong>Rule of Thumb</strong>：如果是 Application（应用/服务），必须锁死版本（<code>==</code>）；如果是 Library（库），则放宽范围（<code>&gt;=</code>）。</li>
+<li>让 AI 明白这一点：“Since this is a standalone tool, pin all versions strictly to ensure reproducibility.”</li>
+</ul>
+<hr />
+<h2 id="054-ai-docker">05.4 容器化工程：把 AI 关进 Docker</h2>
+<p>当任务涉及 OS 级库（如 <code>ffmpeg</code>, <code>imagemagick</code>, <code>cuda</code>）时，Python 虚拟环境失效。此时必须要求交付 <code>Dockerfile</code>。</p>
+<h3 id="ai-dockerfile">AI 写 Dockerfile 的常见坏毛病</h3>
+<p>AI 经常写出“能跑但有毒”的 Dockerfile：</p>
+<ol>
+<li><strong>Root 裸奔</strong>：默认用 root 运行，文件权限一团糟。</li>
+<li><strong>缓存失效</strong>：把 <code>COPY . .</code> 放在 <code>RUN pip install</code> 之前，导致改一行代码就要重新下载所有依赖。</li>
+<li><strong>镜像臃肿</strong>：不清理 apt 缓存，不使用 multi-stage build。</li>
+</ol>
+<h3 id="docker">✅ 标准化 Docker 指令模板</h3>
+<p>把这段话保存到你的 Prompt 库中：</p>
+<blockquote>
+<p><strong>Requirement: Dockerization</strong>
+Create a production-ready <code>Dockerfile</code> for this project. Follow these best practices:</p>
+<ol>
+<li><strong>Base Image</strong>: Use specific tags (e.g., <code>python:3.11-slim-bookworm</code>), never <code>latest</code>.</li>
+<li><strong>Ordering</strong>: Install dependencies <em>before</em> copying source code to leverage layer caching.</li>
+<li><strong>User</strong>: Create a non-root user (UID 1000) named <code>appuser</code> and switch to it.</li>
+<li><strong>No Cache</strong>: Use <code>pip install --no-cache-dir</code> and clean up <code>apt-get</code> lists.</li>
+<li><strong>Env</strong>: Set <code>PYTHONDONTWRITEBYTECODE=1</code> and <code>PYTHONUNBUFFERED=1</code>.</li>
+</ol>
+</blockquote>
+<h3 id="devcontainers">DevContainers：究极的复现</h3>
+<p>如果你使用 VS Code，让 AI 生成 <code>.devcontainer/devcontainer.json</code>。
+这能确保<strong>你的编辑器环境</strong>与<strong>运行环境</strong>完全一致（包括 Lint 工具、格式化工具的版本）。</p>
+<hr />
+<h2 id="055">05.5 数据版本与实验管理</h2>
+<p>代码复现了，环境复现了，为什么结果还是不对？因为数据变了，或者随机种子（Seed）在跳舞。</p>
+<h3 id="1-data-manifest">1. 数据清单（Data Manifest）</h3>
+<p>严禁在 AI 生成的代码中出现硬编码的绝对路径（如 <code>df = pd.read_csv('/Users/alex/downloads/data.csv')</code>）。</p>
+<p><strong>指令要求</strong>：</p>
+<ul>
+<li>所有路径必须通过环境变量或配置文件读取。</li>
+<li>编写一个 <code>make data</code> 目标，负责下载、解压并<strong>校验文件的 SHA256 哈希</strong>。</li>
+</ul>
+<p><strong>ASCII 流程：数据管道的可复现性</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">[Raw Data Source] --(1. Download Script)--&gt; [raw/]</span>
+<span class="w">                                              </span><span class="na">|</span>
+<span class="w">                                     </span><span class="na">(2. Checksum Validation)</span>
+<span class="w">                                              </span><span class="na">|</span>
+<span class="w">                                              </span><span class="na">v</span>
+<span class="k">[Verified Raw Data] --(3. Preprocessing Script)--&gt; [processed/v1/]</span>
+<span class="w">                                                        </span><span class="na">|</span>
+<span class="w">                                            </span><span class="na">(4. Read-Only for Training)</span>
+</code></pre></div>
+
+<h3 id="2-determinism">2. 随机性的诅咒 (Determinism)</h3>
+<p>在机器学习中，“跑两次结果不一样”是巨大的调试障碍。
+简单的 <code>random.seed(42)</code> 往往不够，特别是涉及 GPU 时。</p>
+<p><strong>Gotcha</strong>: PyTorch 的 DataLoader 如果开启多进程 (<code>num_workers &gt; 0</code>)，每个 worker 的种子必须独立初始化。</p>
+<p><strong>给 AI 的指令</strong>：</p>
+<blockquote>
+<p>"Implement a <code>set_seed(seed)</code> function that fixes randomness for: <code>random</code>, <code>numpy</code>, <code>torch</code>, and <code>torch.cuda</code>.
+Also, set <code>torch.backends.cudnn.deterministic = True</code> and <code>benchmark = False</code>.
+<strong>Warning</strong>: Mention if any specific operations (like <code>atomicAdd</code> in CUDA) are inherently non-deterministic."</p>
+</blockquote>
+<hr />
+<h2 id="056-runbook">05.6 可复现的“运行说明书” (Runbook)</h2>
+<p>最后，要求 AI 交付的不是代码片段，而是一个<strong>“最小可运行包” (MRE)</strong>。
+最简单的检验标准：我能否在一个全新的临时目录里，用 3 行命令跑通？</p>
+<h3 id="definition-of-done">交付物验收标准（Definition of Done）</h3>
+<p>要求 AI 补全以下 <code>README.md</code> 的片段：</p>
+<div class="codehilite"><pre><span></span><code><span class="gu">## Quick Start (Reproduction Steps)</span>
+
+<span class="gh"># 1. Environment Setup</span>
+make env  # or: uv sync / docker build
+
+<span class="gh"># 2. Data Preparation</span>
+make data # Downloads and verifies data hash
+
+<span class="gh"># 3. Execution</span>
+make run  # Runs the main pipeline
+
+<span class="gh"># 4. Verification</span>
+make test # Verifies the output matches expected artifacts
+</code></pre></div>
+
+<p>如果 AI 不能提供这样的入口，说明任务没完成。</p>
+<hr />
+<h2 id="057">05.7 本章小结</h2>
+<ol>
+<li><strong>环境是资产</strong>：Lockfile 和 Dockerfile 与源代码同等重要，必须入库。</li>
+<li><strong>UV 是首选</strong>：对于纯 Python 任务，<code>uv</code> 的内联元数据是目前最快、最干净的复现方案。</li>
+<li><strong>Docker 是底线</strong>：涉及系统库时，不要挣扎，直接上容器。</li>
+<li><strong>数据要验身</strong>：没有哈希校验的数据下载脚本是不合格的。</li>
+<li><strong>拒绝隐式依赖</strong>：所有依赖必须显式声明，不管是 Python 包还是 OS 库。</li>
+</ol>
+<hr />
+<h2 id="058">05.8 练习题</h2>
+<h3 id="basic">基础题 (Basic)</h3>
+<ol>
+<li><strong>Refactoring</strong>: 将一段仅包含 <code>import pandas</code> 和 <code>import sklearn</code> 的散装 Python 脚本，改写为包含 PEP 723 元数据的脚本，使其可以用 <code>uv run</code> 直接执行。</li>
+<li><strong>Debug</strong>: AI 给你生成了一个 <code>Dockerfile</code>，构建后体积高达 1.5GB。请写出一段 Prompt，要求 AI 优化镜像体积（提示：Multi-stage, Alpine/Slim, 清理缓存）。</li>
+<li><strong>Locking</strong>: 解释为什么在生产环境中，<code>pip install -r requirements.txt</code> (无哈希) 是危险的？</li>
+</ol>
+<h3 id="challenge">挑战题 (Challenge)</h3>
+<ol start="4">
+<li><strong>The "Time Travel" Prompt</strong>: 你需要运行一个 4 年前的 Tensorflow 1.x 项目。请编写一段详细的 Prompt，要求 AI 构建一个 Docker 环境，处理 Python 3.6 的生命周期结束（EOL）问题以及 CUDA 10.0 的兼容性问题。</li>
+<li><strong>Hardware Independence</strong>: 编写一个 PyTorch 训练脚本的规范（Spec），要求 AI 处理 <code>MPS</code> (Mac), <code>CUDA</code> (NVIDIA), 和 <code>CPU</code> 的设备自动选择，并确保在三种硬件上都能跑通（即使速度不同）。</li>
+<li><strong>Make it foolproof</strong>: 为一个复杂的 RAG（检索增强生成）系统设计一个 <code>Makefile</code> 接口，要求只需输入 <code>make deploy</code> 就能自动检查 Docker、API Key 环境变量、以及本地向量数据库是否存在。</li>
+</ol>
+<details>
+<summary>点击查看提示 (Hints)</summary>
+<ol>
+<li><strong>Hint</strong>: 关注 <code>/// script</code> 块的写法。</li>
+<li><strong>Hint</strong>: 关键词：<code>--no-install-recommends</code>, <code>python:slim</code>, <code>COPY --from=builder</code>.</li>
+<li><strong>Hint</strong>: 供应链攻击、依赖包偷偷更新导致 API 不兼容。</li>
+<li><strong>Hint</strong>: 需要寻找旧版基础镜像（如 <code>nvidia/cuda:10.0-cudnn7-devel-ubuntu18.04</code>），并可能需要更换 apt 源（因为 archive.ubuntu.com 可能已归档）。</li>
+<li><strong>Hint</strong>: 使用 <code>torch.device</code> 逻辑，重点检查 <code>.to(device)</code> 的位置，以及某些算子在 MPS 上不支持的回退机制。</li>
+<li><strong>Hint</strong>: 使用 Makefile 的条件判断 <code>ifndef</code>, <code>check_tool</code> 函数，以及 <code>docker compose up -d</code> 的健康检查。</li>
+</ol>
+</details>
+<hr />
+<h2 id="059-gotchas">05.9 常见陷阱与错误 (Gotchas)</h2>
+<p>| 陷阱 (Gotcha) | 现象 | 解决方案 |</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">陷阱 (Gotcha)</th>
+<th style="text-align: left;">现象</th>
+<th style="text-align: left;">解决方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>UID Mismatch</strong></td>
+<td style="text-align: left;">Docker 生成的文件在宿主机上是 <code>root</code> 权限，删都删不掉。</td>
+<td style="text-align: left;">在 Dockerfile 中创建与宿主机 UID 相同的用户，或使用 <code>docker run -u $(id -u):$(id -g)</code>。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>APT Update Fail</strong></td>
+<td style="text-align: left;">Docker 构建时 apt update 报错 404/Hash mismatch。</td>
+<td style="text-align: left;">基础镜像太老或网络问题。要求 AI 换源，或使用更新的 tag (如 <code>bookworm</code> 而非 <code>buster</code>)。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Implicit CWD</strong></td>
+<td style="text-align: left;">脚本里写了 <code>open('data.txt')</code>，结果必须在特定目录跑才行。</td>
+<td style="text-align: left;">强制要求使用 <code>Path(__file__).parent / 'data.txt'</code> 来定位文件，摆脱对当前工作目录（CWD）的依赖。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Secrets in Docker</strong></td>
+<td style="text-align: left;">AI 把 <code>ENV API_KEY=sk-...</code> 写进了 Dockerfile。</td>
+<td style="text-align: left;"><strong>绝对禁止</strong>。要求使用 <code>--mount type=secret</code> 或运行时传入环境变量。Dockerfile 里只能有默认的空值。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Matplotlib Headless</strong></td>
+<td style="text-align: left;">服务器上跑图表生成报错：<code>TclError: no display name</code>。</td>
+<td style="text-align: left;">要求 AI 在 import matplotlib 后立即设置 <code>matplotlib.use('Agg')</code>。</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>调试技巧</strong>：当 AI 说“我修复了环境问题”时，不要信。要求它输出一个验证命令（如 <code>python -c "import cv2; print(cv2.getBuildInformation())"</code>），根据这个命令的输出确认它是否真的修好了。</p>
+</blockquote>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter4.html" class="nav-link prev">← Chapter 04: 上下文工程：让代理理解你的仓库，而不是猜</a><a href="chapter6.html" class="nav-link next">[Chapter 06] 计算天梯与存储：从 CPU 到多机多卡的工程现实 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

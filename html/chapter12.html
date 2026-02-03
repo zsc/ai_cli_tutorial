@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>Chapter 12: 评测与调试：把“感觉更好”变成“指标更好”</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 01] 终端与 Unix 工作习惯：让“人类指令”天然更清晰</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 02: OpenAI Codex / Gemini CLI / Claude Code：异同、边界与选型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 03] 核心：如何写“人类指令”——把自然语言变成可执行规格</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 04: 上下文工程：让代理理解你的仓库，而不是猜</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 05: 提高可复现性——环境、依赖、数据与随机性</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 06] 计算天梯与存储：从 CPU 到多机多卡的工程现实</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 07: 脚本化：把“对话”固化成可靠命令</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 08: Makefile (或 Just/Taskfile) —— 把任务变成依赖图与默认入口</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 09: Git 与代码库卫生：让代理产物“可合并、可回滚、可审查”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 10: 提示词与项目指令管理：把“好指令”变成资产</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 11: MCP 与能力封装——把工具接进代理，把代理接进系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 12: 评测与调试：把“感觉更好”变成“指标更好”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 13: 安全、权限与成本控制——让代理可用在真实工程里</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 14: 与 GUI 程序互动：Puppeteer / Selenium / browser-use</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 15] 团队协作与知识沉淀：把个人技巧变成团队能力</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 16] 运行结果可视化与报告生成：将“运行结果”转化为“人类洞察”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter17.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 17: 代理工作流设计：从交互式到全自动的升级路径</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter18.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 18] 端到端案例：指令 → 流水线 → 报告（可复制）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="pre-CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="chapter-12">Chapter 12: 评测与调试：把“感觉更好”变成“指标更好”</h1>
+<p><strong>开篇段落</strong></p>
+<p>在与 AI 代理（Agent）协作时，工程师最容易犯的错误就是<strong>过早信任</strong>。当 Claude 或 Codex 秒速生成了重构代码，或者声称“修复了竞态条件”时，它是真的修好了，还是仅仅掩盖了症状？在传统的软件工程中，Code Review 是防线；但在 AI 辅助编程时代，代码生成的量级和速度远超人类肉眼 Review 的极限。因此，我们需要将<strong>“验收”</strong>这一环节自动化、脚本化、指标化。</p>
+<p>本章将教你如何编写“人类指令”，要求 AI 不仅交付业务代码，还要交付<strong>证明代码正确性和性能的证据</strong>。我们将建立从“最小可用评测（MVE）”到“自动化调试协议”的完整闭环。记住我们的核心信条：<strong>没有复现脚本的 Bug 不存在，没有对比数据的优化是伪科学。</strong></p>
+<hr />
+<h2 id="121-minimum-viable-evaluation-mve">12.1 最小可用评测 (Minimum Viable Evaluation, MVE)</h2>
+<p>MVE 是指以最小的成本建立一个<strong>“基线（Baseline） vs 新方案（Candidate）”</strong>的对比环境。不要让 AI “直接优化代码”，要让它“在测试台（Test Rig）上优化代码”。</p>
+<h3 id="1211">12.1.1 定义“测试台”</h3>
+<p>一个合格的 MVE 测试台必须包含三个组件，你应当要求 AI 在开始任务前先构建它们：</p>
+<ol>
+<li><strong>Runner (执行器)</strong>：一个能同时运行旧代码和新代码的脚本。</li>
+<li><strong>Dataset (固定数据集)</strong>：一组<strong>静态的</strong>、<strong>确定性的</strong>输入数据（JSON/CSV/二进制文件）。绝对不要在测试中使用 <code>random.random()</code> 生成实时数据，除非你锁定了 Seed。</li>
+<li><strong>Comparator (比较器)</strong>：负责比对两者输出的正确性（Hash/Diff）和性能差异。</li>
+</ol>
+<h3 id="1212-mve">12.1.2 指令示例：构建 MVE</h3>
+<p>不要自己写测试台，让 AI 写。</p>
+<blockquote>
+<p><strong>Human Instruction Example:</strong>
+"在重构 <code>parser.py</code> 之前，请先创建一个评测脚本 <code>scripts/eval_parser.py</code>。
+要求：</p>
+<ol>
+<li>生成 1000 条典型的 JSON 日志数据保存为 <code>tests/data/bench_data.json</code>。</li>
+<li>脚本需加载该数据，分别调用 <code>parser_old.parse</code> (基线) 和 <code>parser_new.parse</code> (你的修改)。</li>
+<li><strong>验收标准</strong>：断言两者的输出对象完全一致 (Deep Equal)。</li>
+<li><strong>性能输出</strong>：打印两者处理这 1000 条数据的耗时对比。</li>
+<li>这是一个只读操作，不要修改现有逻辑，只创建评测工具。"</li>
+</ol>
+</blockquote>
+<h3 id="1213-mve">12.1.3 MVE 架构图</h3>
+<div class="codehilite"><pre><span></span><code>       [ 静态输入数据 (bench_data.json) ] &lt;---- 锁定！
+                  |
+        +---------+---------+
+        |                   |
+   [ Baseline (HEAD) ]  [ Candidate (WIP) ]
+   (Git stash / Old)    (Current Change)
+        |                   |
+    [ 产物 A ]          [ 产物 B ]
+        |                   |
+        +---------+---------+
+                  |
+           [ 比较器 (Comparator) ]
+                  |
+        +---------+---------+------------------+
+        |                   |                  |
+ [ 正确性 (Correctness) ] [ 性能 (Latency/Mem) ] [ 资源 (CPU/IO) ]
+   SHA256(A) == SHA256(B)?   Time(B) &lt; Time(A)?      Peak Mem usage
+</code></pre></div>
+
+<hr />
+<h2 id="122-benchmarking-regression">12.2 基准测试与性能回退 (Benchmarking &amp; Regression)</h2>
+<p>AI 非常擅长做局部优化（比如把 Python 的 for 循环改成 list comprehension），但往往缺乏全局视野，容易引入隐蔽的性能回退（比如增加了不必要的内存拷贝）。</p>
+<h3 id="1221">12.2.1 工具选择：让专业工具做专业事</h3>
+<p>让 AI 生成调用专业工具的脚本，而不是自己手写计时器。</p>
+<ul>
+<li><strong>CLI 端到端</strong>：使用 <code>hyperfine</code>。它是 Rust 编写的命令行基准测试工具，支持预热、统计分析和参数化。</li>
+<li><strong>Python 微基准</strong>：使用 <code>pytest-benchmark</code> 或 <code>timeit</code>。</li>
+<li><strong>Go 微基准</strong>：标准库 <code>go test -bench</code>。</li>
+</ul>
+<h3 id="1222-statistical-significance">12.2.2 统计学显著性 (Statistical Significance)</h3>
+<p>AI 可能会说：“看，快了 0.01秒！”。这可能是噪音。
+<strong>Rule of Thumb</strong>：</p>
+<ul>
+<li><strong>Runs (运行次数)</strong>：至少 30 次。</li>
+<li><strong>Warmup (预热)</strong>：至少 5 次（让 JIT 介入或文件系统缓存生效）。</li>
+<li><strong>Metric (指标)</strong>：关注 <strong>P95 / P99</strong> 延迟，而非平均值。</li>
+</ul>
+<h3 id="1223-regression-gate">12.2.3 性能门禁 (Regression Gate)</h3>
+<p>在 <code>Makefile</code> 或 CI 中设立门禁。</p>
+<blockquote>
+<p><strong>Human Instruction Example:</strong>
+"运行基准测试。如果新代码的 P99 延迟比基线慢了超过 5%，请自动视为<strong>失败</strong> (Exit Code 1)，并生成一份性能回退分析报告 <code>perf_regression.md</code>。"</p>
+</blockquote>
+<hr />
+<h2 id="123-debug">12.3 Debug 工作流：协议化排障</h2>
+<p>当代码崩溃时，随意的对话（“它报错了，你看看”）通常效率低下。你需要强制执行一套 <strong>“复现 -&gt; 定位 -&gt; 修复 -&gt; 验证”</strong> 的协议。</p>
+<h3 id="1231-the-protocol">12.3.1 调试四步法 (The Protocol)</h3>
+<p>在 Prompt 中明确要求 AI 必须按步骤执行，<strong>严禁跳步</strong>。</p>
+<h4 id="step-1-minimal-reproduction">Step 1: 最小复现 (Minimal Reproduction)</h4>
+<ul>
+<li><strong>指令</strong>：“不要看代码，先写一个脚本 <code>repro.py</code>。这个脚本运行时必须<strong>稳定复现</strong>上述错误。如果不能复现，就不要尝试修复。”</li>
+<li><strong>产物</strong>：一个独立的、极简的脚本，包含导致崩溃的数据。</li>
+</ul>
+<h4 id="step-2-isolation-instrumentation">Step 2: 定位与插桩 (Isolation &amp; Instrumentation)</h4>
+<ul>
+<li><strong>指令</strong>：“使用二分法或在关键路径插入日志。找出具体是哪个变量的状态不符合预期。输出你的分析过程。”</li>
+<li><strong>产物</strong>：带有调试日志的代码 diff，或具体的堆栈分析。</li>
+</ul>
+<h4 id="step-3-hypothesis-fix">Step 3: 假设与修复 (Hypothesis &amp; Fix)</h4>
+<ul>
+<li><strong>指令</strong>：“基于 Step 2 的证据，提出你的修复假设，然后生成 Patch。”</li>
+<li><strong>产物</strong>：修复代码。</li>
+</ul>
+<h4 id="step-4-verification">Step 4: 验证 (Verification)</h4>
+<ul>
+<li><strong>指令</strong>：“再次运行 <code>repro.py</code>。证明错误已消失。同时运行现有的单元测试，确保没有破坏其他功能。”</li>
+</ul>
+<h3 id="1232">12.3.2 调试漏斗图</h3>
+<div class="codehilite"><pre><span></span><code>[ 原始错误现象 (Log/User Report) ]
+          |
+          V
++-------------------------------+
+|  阶段 1: 捕获 (Capture)        | &lt;--- AI 必须在此停留，直到脚本就绪
+|  产出: repro_script.py        |
++-------------------------------+
+          | (运行脚本复现成功)
+          V
++-------------------------------+
+|  阶段 2: 剖析 (Analyze)        | &lt;--- 禁止盲猜，必须看变量值
+|  动作: Add Logs / Bisect      |
++-------------------------------+
+          | (定位到具体行号)
+          V
++-------------------------------+
+|  阶段 3: 手术 (Surgery)        | &lt;--- 最小化修改
+|  动作: Apply Fix              |
++-------------------------------+
+          |
+          V
++-------------------------------+
+|  阶段 4: 活检 (Biopsy)         |
+|  验证: Run Repro + Run Tests  |
++-------------------------------+
+</code></pre></div>
+
+<hr />
+<h2 id="124-failure-artifacts">12.4 失败工件管理 (Failure Artifacts)</h2>
+<p>调试不是一次性的，它是资产积累的过程。你需要教 AI 如何“打扫战场”，将失败的信息结构化保存，以便人类或其他 Agent 分析。</p>
+<h3 id="1241">12.4.1 工件目录结构</h3>
+<p>建议在项目根目录建立标准的 <code>artifacts/</code> 目录。</p>
+<div class="codehilite"><pre><span></span><code>artifacts/
+├── crash-20231027-1400/
+│   ├── metadata.json       # commit_id, os, python_version, args
+│   ├── stdout.log          # 标准输出
+│   ├── stderr.log          # 错误堆栈
+│   ├── input_payload.json  # 导致崩溃的输入数据
+│   ├── env.lock            # 当时的依赖锁文件
+│   └── screenshot.png      # (如果是 GUI 测试)
+</code></pre></div>
+
+<h3 id="1242">12.4.2 自动收集脚本</h3>
+<p>编写一个 wrapper 脚本（或让 AI 写），当命令失败时自动收集上述信息。</p>
+<blockquote>
+<p><strong>Script Tip:</strong> 使用 <code>trap</code> 命令在 shell 脚本中捕获退出信号。
+<code>trap 'collect_artifacts' ERR</code></p>
+</blockquote>
+<hr />
+<h2 id="125-ai-fuzzing">12.5 高级技巧：利用 AI 生成“反向测试” (Fuzzing)</h2>
+<p>除了一般的单元测试，AI 非常擅长编写 <strong>Property-Based Tests（基于属性的测试）</strong> 或 Fuzzing（模糊测试）脚本。它能生成人类意想不到的边缘情况（空字符、超长字符串、非法 Unicode）。</p>
+<p><strong>Rule of Thumb</strong>:
+不要问 AI “这段代码对吗？”，要问它 <strong>“请生成 50 个可能导致这段代码崩溃的恶意输入，并写一个脚本来攻击它。”</strong></p>
+<ul>
+<li><strong>Python</strong>: 结合 <code>hypothesis</code> 库。</li>
+<li><strong>Go</strong>: 结合 <code>gofuzz</code> 或标准库 Fuzzing。</li>
+<li><strong>Rust</strong>: 结合 <code>proptest</code>。</li>
+</ul>
+<hr />
+<h2 id="_1">本章小结</h2>
+<ol>
+<li><strong>MVE 是契约</strong>：在修改代码前，必须先有一个能一键运行、可量化的对比测试台。</li>
+<li><strong>指标优于直觉</strong>：只接受 P95/P99 延迟、吞吐量、内存峰值等硬指标，拒绝“优化了一下”的模糊描述。</li>
+<li><strong>调试协议化</strong>：强制 AI 遵守 <code>Repro -&gt; Isolate -&gt; Fix -&gt; Verify</code> 的四步流程，没有复现脚本就不许改代码。</li>
+<li><strong>失败即资产</strong>：结构化存储每一次失败的现场（Logs, Inputs, Env），它们是防止回归的最佳测试用例。</li>
+</ol>
+<hr />
+<h2 id="_2">练习题</h2>
+<h3 id="50">基础题 (50%)</h3>
+<ol>
+<li><strong>MVE 脚本编写</strong>：假设你要让 AI 优化一个正则表达式。编写一条指令，要求 AI 创建一个 Python 脚本，该脚本需生成 10,000 个随机字符串（包含匹配和不匹配的），并使用 <code>timeit</code> 模块对比 <code>old_regex</code> 和 <code>new_regex</code> 的匹配速度。</li>
+<li><strong>Hyperfine 入门</strong>：写出使用 <code>hyperfine</code> 对比两个命令 <code>sleep 0.5</code> 和 <code>sleep 0.51</code> 的完整命令，要求预热 3 次，运行 10 次。</li>
+<li><strong>调试 Prompt 设计</strong>：你遇到一个 "IndexError: list index out of range"。请写出一段 Prompt，明确禁止 AI 直接给出修复代码，而是要求它先解释原因并给出一个复现用的极简 List 数据。</li>
+<li><strong>工件收集</strong>：设计一个简单的 <code>run_test.sh</code> 伪代码，当测试失败时，将当前的 <code>app.log</code> 复制到 <code>artifacts/fail-&lt;timestamp&gt;/</code> 目录中。</li>
+</ol>
+<h3 id="50_1">挑战题 (50%)</h3>
+<ol start="5">
+<li><strong>自动化 Git Bisect</strong>：<ul>
+<li><em>场景</em>：某个功能在过去 50 个 commit 中坏掉了。</li>
+<li><em>任务</em>：设计一个 Prompt，指导 AI 编写一个脚本，该脚本能配合 <code>git bisect run</code> 自动判断当前 commit 是好是坏（返回 0 或 1）。AI 需要处理编译失败等“无法判断”的中间状态（返回 125）。</li>
+</ul>
+</li>
+<li><strong>AI 驱动的模糊测试</strong>：<ul>
+<li><em>场景</em>：你有一个解析 Markdown 的函数。</li>
+<li><em>任务</em>：要求 AI 使用 Python 的 <code>hypothesis</code> 库编写测试，策略是生成“包含深层嵌套列表和未闭合标签”的 Markdown 文本，验证解析器是否会抛出异常或陷入死循环。</li>
+</ul>
+</li>
+<li><strong>竞争条件 (Race Condition) 复现</strong>：<ul>
+<li><em>场景</em>：由于多线程问题，偶尔（1%概率）会出现计数器错误。</li>
+<li><em>任务</em>：普通的复现脚本跑一次是没用的。设计一个指令，要求 AI 编写一个“压力复现器”，并发运行该逻辑 1000 次，并统计错误出现的频率。</li>
+</ul>
+</li>
+<li><strong>开放题：无头浏览器性能测试</strong>：<ul>
+<li><em>任务</em>：如何结合 <code>Puppeteer</code> 和 AI，构建一个针对前端页面“首屏渲染时间 (FCP)”的自动化回归测试？要求不仅给出时间，还要保留页面加载时的 Trace 文件以便在 Chrome DevTools 中分析。</li>
+</ul>
+</li>
+</ol>
+<details>
+<summary><strong>点击查看提示 (Hints)</strong></summary>
+<ul>
+<li><strong>练习 1 提示</strong>：重点是数据的分布要真实。如果是处理日志正则，生成的随机字符串应该长得像日志。</li>
+<li><strong>练习 2 提示</strong>：<code>hyperfine --warmup 3 --runs 10 'sleep 0.5' 'sleep 0.51'</code></li>
+<li><strong>练习 3 提示</strong>：关键词："Stop. Do not fix code yet. Create a reproduction script <code>repro.py</code> that triggers this error with minimal data."</li>
+<li><strong>练习 4 提示</strong>：Shell 中的 <code>||</code> 操作符或 <code>if [ $? -ne 0 ]; then ... fi</code> 结构。</li>
+<li><strong>练习 5 提示</strong>：脚本必须具备鲁棒性。如果 <code>make build</code> 失败，脚本应 <code>exit 125</code> (skip)。如果 <code>make test</code> 失败，<code>exit 1</code> (bad)。成功则 <code>exit 0</code> (good)。</li>
+<li><strong>练习 6 提示</strong>：告诉 AI 关注 <code>text</code> 策略和 <code>recursive</code> 策略。目标是 Crash safety，不是 Correctness。</li>
+<li><strong>练习 7 提示</strong>：使用 Barrier (屏障) 来同步线程启动，增加冲突概率。脚本应循环运行直到复现。</li>
+<li><strong>练习 8 提示</strong>：使用 Puppeteer 的 <code>page.metrics()</code> 或 <code>performance.getEntriesByName('first-contentful-paint')</code>。Trace 使用 <code>page.tracing.start()</code> 和 <code>stop()</code>。</li>
+</ul>
+</details>
+<hr />
+<h2 id="gotchas">常见陷阱与错误 (Gotchas)</h2>
+<h3 id="1-the-observer-effect">1. 测不准原理 (The Observer Effect)</h3>
+<ul>
+<li><strong>陷阱</strong>：为了调试，让 AI 加了太多的 <code>print</code> 或日志，结果大量的 IO 操作导致竞态条件消失了（Heisenbug），或者性能测试结果完全被日志写入时间主导。</li>
+<li><strong>对策</strong>：性能测试时必须关闭 DEBUG 日志。复现竞态条件时，尽量使用内存记录（List append）而非控制台输出，最后统一打印。</li>
+</ul>
+<h3 id="2-hallucinated-fixes">2. 幻觉修复 (Hallucinated Fixes)</h3>
+<ul>
+<li><strong>陷阱</strong>：AI 解释得头头是道：“我修复了内存泄漏，因为我把变量置为 None 了”。但实际上 Python 的 GC 机制可能根本不需要这样做，或者泄漏点完全在别处。</li>
+<li><strong>对策</strong>：不要看它的解释，看监控。运行 MVE 脚本，观察 <code>ps</code> 或 <code>memory_profiler</code> 的曲线是否真的平稳了。</li>
+</ul>
+<h3 id="3">3. 环境隔离失败</h3>
+<ul>
+<li><strong>陷阱</strong>：AI 写的测试脚本直接在你的开发机上 <code>pip install</code> 包，或者修改了你的全局 <code>.bashrc</code>，或者在 <code>/tmp</code> 下留了一堆垃圾文件影响下次测试。</li>
+<li><strong>对策</strong>：始终要求测试脚本在 <code>venv</code> 中运行，或者生成临时的 <code>Dockerfile</code> 来跑测试。在 Prompt 中加上约束：“<strong>No side effects outside the directory.</strong>”</li>
+</ul>
+<h3 id="4">4. 忽略冷启动</h3>
+<ul>
+<li><strong>陷阱</strong>：Serverless 或 CLI 工具的性能测试只跑了一次，结果测的是 Python 解释器的启动时间，而不是业务逻辑时间。</li>
+<li><strong>对策</strong>：区分 "Cold Start" 和 "Warm Start"。在指令中要求 AI 分别测试这两种场景。</li>
+</ul>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter11.html" class="nav-link prev">← Chapter 11: MCP 与能力封装——把工具接进代理，把代理接进系统</a><a href="chapter13.html" class="nav-link next">Chapter 13: 安全、权限与成本控制——让代理可用在真实工程里 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

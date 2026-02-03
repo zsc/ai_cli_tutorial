@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>[Chapter 06] 计算天梯与存储：从 CPU 到多机多卡的工程现实</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 01] 终端与 Unix 工作习惯：让“人类指令”天然更清晰</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 02: OpenAI Codex / Gemini CLI / Claude Code：异同、边界与选型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 03] 核心：如何写“人类指令”——把自然语言变成可执行规格</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 04: 上下文工程：让代理理解你的仓库，而不是猜</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 05: 提高可复现性——环境、依赖、数据与随机性</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 06] 计算天梯与存储：从 CPU 到多机多卡的工程现实</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 07: 脚本化：把“对话”固化成可靠命令</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 08: Makefile (或 Just/Taskfile) —— 把任务变成依赖图与默认入口</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 09: Git 与代码库卫生：让代理产物“可合并、可回滚、可审查”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 10: 提示词与项目指令管理：把“好指令”变成资产</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 11: MCP 与能力封装——把工具接进代理，把代理接进系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 12: 评测与调试：把“感觉更好”变成“指标更好”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 13: 安全、权限与成本控制——让代理可用在真实工程里</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 14: 与 GUI 程序互动：Puppeteer / Selenium / browser-use</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 15] 团队协作与知识沉淀：把个人技巧变成团队能力</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 16] 运行结果可视化与报告生成：将“运行结果”转化为“人类洞察”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter17.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 17: 代理工作流设计：从交互式到全自动的升级路径</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter18.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 18] 端到端案例：指令 → 流水线 → 报告（可复制）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="pre-CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="chapter-06-cpu">[Chapter 06] 计算天梯与存储：从 CPU 到多机多卡的工程现实</h1>
+<h2 id="1-ai">1. 开篇：AI 代码的“真空球形鸡”陷阱</h2>
+<p>物理学笑话里，物理学家总是假设“真空中的球形鸡”来简化计算。同样的，OpenAI Codex 或 Claude 默认生成的代码，往往运行在一个<strong>“资源无限、没有延迟、永不崩溃”的理想计算环境</strong>中。</p>
+<p>但在工程现实中，你的代码要面对的是：</p>
+<ul>
+<li>显存只有 24GB，而模型权重有 22GB。</li>
+<li>数据存放在龟速的机械硬盘 NAS 上，导致 GPU 利用率只有 30%。</li>
+<li>多卡训练时，卡 0 和卡 7 之间的通信带宽可能是瓶颈。</li>
+<li>节点随时可能因为竞价实例回收而宕机。</li>
+</ul>
+<p>本章的目标是教你<strong>如何向代理“注入”硬件感知</strong>。你不需要成为硬件专家，但你需要学会用“硬件方言”向代理下达指令，让它生成的代码能够适应从 MacBook Air 到 H800 集群的真实环境。</p>
+<hr />
+<h2 id="2-the-compute-ladder">2. 计算天梯 (The Compute Ladder)</h2>
+<p>计算资源不是线性的，是分级的。每一级的跨越（Scaling）都需要代码架构发生质变。</p>
+<h3 id="21">2.1 天梯详解：四个层级的指令策略</h3>
+<div class="codehilite"><pre><span></span><code>LEVEL 4: 多机多卡 (Cluster/Multi-Node)
+----------------------------------------
+[ 关键挑战 ] 网络延迟、容错、调度系统集成
+[ 核心技术 ] RDMA/InfiniBand, Slurm/K8s, Elastic Training
+[ Prompt词 ] &quot;Fault Tolerance&quot;, &quot;NCCL Topology&quot;, &quot;Checkpoint Resume&quot;
+
+      ^  (跨节点通信瓶颈)
+      |
+LEVEL 3: 单机多卡 (Single Node Multi-GPU)
+----------------------------------------
+[ 关键挑战 ] PCIe/NVLink 带宽、负载均衡
+[ 核心技术 ] DDP (DistributedDataParallel), FSDP, SyncBN
+[ Prompt词 ] &quot;Rank/World_size&quot;, &quot;Gradient Accumulation&quot;, &quot;Pin Memory&quot;
+
+      ^  (Python GIL &amp; 进程间通信瓶颈)
+      |
+LEVEL 2: 单机单卡 (Single GPU - CUDA/MPS)
+----------------------------------------
+[ 关键挑战 ] 显存(VRAM)墙、算子效率
+[ 核心技术 ] Mixed Precision (BF16/FP16), Tensor Cores, Fused Kernels
+[ Prompt词 ] &quot;VRAM Budget&quot;, &quot;torch.compile&quot;, &quot;Activation Checkpointing&quot;
+
+      ^  (数据传输瓶颈)
+      |
+LEVEL 1: CPU (Local Laptop/Server CPU)
+----------------------------------------
+[ 关键挑战 ] 向量化、多核利用、内存带宽
+[ 核心技术 ] AVX-512/AMX, NUMA Binding, Vectorization
+[ Prompt词 ] &quot;NumPy Broadcasting&quot;, &quot;Multiprocessing&quot;, &quot;MKL/BLAS&quot;
+</code></pre></div>
+
+<h3 id="22-level-1-2">2.2 Level 1 &amp; 2: 单体性能压榨</h3>
+<p>在单机环境下，主要的敌人是<strong>显存溢出（OOM）</strong>和<strong>低效算子</strong>。</p>
+<ul>
+<li>
+<p><strong>混合精度的正确指令</strong>：</p>
+<ul>
+<li><em>❌ 弱指令</em>：“让代码跑快点。”（代理可能会胡乱改模型结构）</li>
+<li><em>✅ 强指令</em>：“修改训练循环以支持 <strong>Mixed Precision (AMP)</strong>。如果检测到硬件支持 <code>BF16</code>（如 Ampere 架构以上），优先使用 <code>bfloat16</code> 以避免数值溢出；否则回退到 <code>float16</code> 并配合 <code>GradScaler</code> 使用。”</li>
+</ul>
+</li>
+<li>
+<p><strong>显存优化的极限操作</strong>：</p>
+<ul>
+<li><em>✅ 强指令</em>：“我的 GPU 只有 16GB 显存，但我想跑 Llama-7B 的微调。请修改代码：1. 使用 <code>bitsandbytes</code> 进行 4-bit 量化加载。2. 开启 <strong>Gradient Checkpointing</strong>（牺牲计算换显存）。3. 使用 LoRA 仅训练适配器层。”</li>
+</ul>
+</li>
+<li>
+<p><strong>Apple Silicon (Mac) 特供</strong>：</p>
+<ul>
+<li><em>✅ 强指令</em>：“确保代码能在 Mac M1/M2 上运行。检查 <code>torch.backends.mps.is_available()</code>，将 device 设置为 <code>mps</code>。注意：MPS 目前不支持某些 <code>float64</code> 操作，请在代码中加入自动降级到 CPU 的异常处理，或者显式转换为 <code>float32</code>。”</li>
+</ul>
+</li>
+</ul>
+<h3 id="23-level-3-4">2.3 Level 3 &amp; 4: 分布式的护栏</h3>
+<p>从单卡到多卡，最常见的坑是使用过时的 <code>DataParallel</code> (DP) 而不是 <code>DistributedDataParallel</code> (DDP)。</p>
+<ul>
+<li>
+<p><strong>强制 DDP 标准化</strong>：</p>
+<ul>
+<li><em>✅ 强指令</em>：“重构此脚本以支持 <strong>DDP (DistributedDataParallel)</strong>。不要使用 <code>nn.DataParallel</code>。代码必须从环境变量 <code>RANK</code>, <code>LOCAL_RANK</code>, <code>WORLD_SIZE</code> 读取配置。确保 <code>DataLoader</code> 使用 <code>DistributedSampler</code>，并且在每个 epoch 开始时调用 <code>sampler.set_epoch(epoch)</code> 以保证 shuffle 的随机性。”</li>
+</ul>
+</li>
+<li>
+<p><strong>多机环境的“不信任”原则</strong>：</p>
+<ul>
+<li>在多机环境中，假设节点会挂。</li>
+<li><em>✅ 强指令</em>：“编写一个 <code>save_checkpoint</code> 函数，<strong>只在 <code>rank == 0</code> 时执行保存操作</strong>。文件名必须包含 <code>step</code> 和 <code>loss</code>。加载 checkpoint 时，确保 <code>map_location</code> 参数指向当前设备的 <code>local_rank</code>，防止所有进程都试图加载到 GPU 0 导致 OOM。”</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="3-gpu">3. 存储层级：喂饱 GPU 的艺术</h2>
+<p>AI 训练本质上是一个<strong>数据吞吐流水线</strong>。如果你的存储跟不上，几万块的 GPU 就会在那里空转（Idle）。你必须教会代理如何管理数据的位置。</p>
+<h3 id="31">3.1 存储介质的访问代价模型</h3>
+<p>| 存储层级 | 类型 | 典型带宽 | 延迟 | 最佳用途 |</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">存储层级</th>
+<th style="text-align: left;">类型</th>
+<th style="text-align: left;">典型带宽</th>
+<th style="text-align: left;">延迟</th>
+<th style="text-align: left;">最佳用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>L0</strong></td>
+<td style="text-align: left;">GPU VRAM (HBM)</td>
+<td style="text-align: left;">2TB/s+</td>
+<td style="text-align: left;">极低</td>
+<td style="text-align: left;">权重、激活值、优化器状态</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>L1</strong></td>
+<td style="text-align: left;">System RAM</td>
+<td style="text-align: left;">200GB/s</td>
+<td style="text-align: left;">低</td>
+<td style="text-align: left;">预取的一个 Batch 数据</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>L2</strong></td>
+<td style="text-align: left;">Local NVMe SSD</td>
+<td style="text-align: left;">3-7GB/s</td>
+<td style="text-align: left;">中</td>
+<td style="text-align: left;"><strong>当前 Epoch 的训练数据 (Scratch)</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>L3</strong></td>
+<td style="text-align: left;">Parallel FS (CPFS/Lustre)</td>
+<td style="text-align: left;">100GB/s+ (聚合)</td>
+<td style="text-align: left;">中高</td>
+<td style="text-align: left;">集群共享数据集、Checkpoint 归档</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>L4</strong></td>
+<td style="text-align: left;">NAS / NFS / S3</td>
+<td style="text-align: left;">&lt;1GB/s</td>
+<td style="text-align: left;">高</td>
+<td style="text-align: left;">原始数据冷备、代码库</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32">3.2 关键指令策略：数据搬运与格式</h3>
+<p>代理看不见你的磁盘挂载情况，你必须<strong>显式调度</strong>。</p>
+<h4 id="alocal-scratch">策略 A：Local Scratch 模式（用空间换时间）</h4>
+<p>这是最通用的高性能实践。不要直接读 NAS，先拷贝到本地 SSD。</p>
+<blockquote>
+<p><strong>Prompt 示例</strong>：
+“修改训练脚本的 <code>__main__</code> 部分：在开始 PyTorch 初始化之前，检查本地高速缓存目录 <code>/scratch/dataset/</code> 是否存在。
+如果不存在，调用 <code>rsync</code> 或 <code>tar</code> 将数据从 <code>/mnt/nas/raw_data.tar</code> 解压到 <code>/scratch/dataset/</code>。
+训练时的 <code>DataLoader</code> 必须读取 <code>/scratch/dataset/</code>。
+请添加一个 <code>--clean-up</code> 参数，允许训练结束后删除本地缓存。”</p>
+</blockquote>
+<h4 id="bthe-small-files-problem">策略 B：解决“小文件问题”（The Small Files Problem）</h4>
+<p>如果你有 100 万张 50KB 的图片，机械硬盘的 IOPS 会直接把训练卡死。</p>
+<blockquote>
+<p><strong>Prompt 示例</strong>：
+“我的数据集由 100 万个小文本文件组成，直接读取会导致 IO 瓶颈。
+请编写一个预处理脚本，使用 <code>WebDataset</code> 库将这些文件打包成 <code>.tar</code> 分片（shards）。
+然后，重写 <code>DataLoader</code> 以流式读取这些 tar 包，而不是随机访问小文件。确保 pipeline 中包含 <code>shuffle</code> 和 <code>decode</code> 逻辑。”</p>
+</blockquote>
+<h4 id="ctmpfs">策略 C：内存盘加速（Tmpfs）</h4>
+<blockquote>
+<p><strong>Prompt 示例</strong>：
+“我的数据集很小（5GB），但我机器内存很大（128GB）。请写一个函数，在训练开始前将整个数据集加载到 Python 的内存列表（RAM）中，或者拷贝到 <code>/dev/shm/</code>（Linux 共享内存盘）。从此位置构建 Dataset，彻底消除磁盘 IO 开销。”</p>
+</blockquote>
+<hr />
+<h2 id="4-dataloader">4. 计算与存储的胶水：DataLoader 优化</h2>
+<p><code>DataLoader</code> 是连接 CPU/存储与 GPU 的桥梁。即使硬件再好，配置错误的 DataLoader 也会导致性能崩塌。</p>
+<p><strong>Rule of Thumb 指令：</strong></p>
+<ol>
+<li><strong>Workers 设置</strong>：<ul>
+<li>“请根据 <code>os.cpu_count()</code> 自动设置 <code>num_workers</code>。通常设为 CPU 核心数的一半，或者是 4-8 之间。不要写死。”</li>
+</ul>
+</li>
+<li><strong>锁页内存 (Pin Memory)</strong>：<ul>
+<li>“在 <code>DataLoader</code> 中设置 <code>pin_memory=True</code>，以便数据能通过 DMA 直接传输到 GPU 显存。”</li>
+</ul>
+</li>
+<li><strong>预取因子 (Prefetch Factor)</strong>：<ul>
+<li>“设置 <code>prefetch_factor=2</code>，确保 GPU 计算时 CPU 已经准备好了下两批数据。”</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h2 id="5">5. 性能排查：让代理制造“听诊器”</h2>
+<p>当训练速度慢时，代理无法直接调试。你需要让它生成<strong>诊断工具</strong>。</p>
+<h3 id="51-io">5.1 IO 瓶颈测试工具</h3>
+<blockquote>
+<p><strong>Prompt</strong>: “编写一个独立的 <code>benchmark_io.py</code> 脚本。它应该遍历我的 <code>Dataset</code> 对象，不做任何模型计算，只进行 <code>data_loader</code> 迭代。统计并打印 <strong>Throughput (samples/second)</strong>。如果在迭代过程中 CPU 利用率很低但速度很慢，打印警告‘可能是 IO 瓶颈’。”</p>
+</blockquote>
+<h3 id="52-gpu">5.2 GPU 利用率打点</h3>
+<blockquote>
+<p><strong>Prompt</strong>: “在训练循环中集成 <code>pynvml</code> 库。每 100 个 step 记录一次当前的 GPU 显存占用和 GPU 利用率。如果平均 GPU 利用率低于 70%，在日志中标记为 'Underutilized - Check CPU/IO/BatchSize'。”</p>
+</blockquote>
+<h3 id="53-profiling">5.3 完整的 Profiling 指令</h3>
+<blockquote>
+<p><strong>Prompt</strong>: “使用 <code>torch.profiler</code> 包装我的训练 step。配置它在 wait=1, warmup=1, active=3 的 schedule 下运行。导出 chrome trace json 文件。重点分析：是 'Kernel execution' 耗时最长，还是 'DataLoader' 或 'Memcpy' 耗时最长？”</p>
+</blockquote>
+<hr />
+<h2 id="6">6. 本章小结</h2>
+<ol>
+<li><strong>不要假设</strong>：代理默认生成的代码是给“单机单卡”写的。如果你的环境不同，必须显式声明（Level 1-4）。</li>
+<li><strong>显式搬运</strong>：高性能训练的第一步永远是把数据从慢存储（NAS/S3）搬到快存储（NVMe/RAM）。把这个逻辑写进脚本里。</li>
+<li><strong>DDP 是标配</strong>：只要涉及多卡，永远拒绝 <code>DataParallel</code>，强制要求 <code>DistributedDataParallel</code>。</li>
+<li><strong>混合精度是免费午餐</strong>：现在的硬件环境下，默认就该开启 Mixed Precision。</li>
+<li><strong>IO 优先调试</strong>：GPU 慢通常不是 GPU 的错，是数据喂得太慢。</li>
+</ol>
+<hr />
+<h2 id="7-exercises">7. 练习题 (Exercises)</h2>
+<h3 id="_1">基础题</h3>
+<ol>
+<li><strong>VRAM 估算器</strong>：让代理写一个 Python 函数，输入是模型参数量（如 7B）、精度（如 fp16）、Batch Size 和序列长度，估算训练所需的最小显存。<ul>
+<li><em>Hint</em>: 参数占用 + 梯度占用 + 优化器状态（Adam 是参数的2倍） + 激活值。</li>
+</ul>
+</li>
+<li><strong>环境指纹</strong>：编写一个脚本，输出当前环境的“指纹”：OS版本、CUDA版本、PyTorch版本、GPU型号、NVLink连接状态（用 <code>nvidia-smi topo -m</code>）、CPU 核数及 NUMA 架构。</li>
+<li><strong>MPS 回退</strong>：写一段代码，自动选择最佳设备：首选 CUDA，次选 MPS (Mac)，兜底 CPU。</li>
+</ol>
+<h3 id="_2">挑战题</h3>
+<ol start="4">
+<li><strong>模拟集群崩溃</strong>：在单机多卡（DDP）脚本中，模拟 rank 1 进程在第 10 个 step 随机崩溃。编写指令让代理利用 <code>torch.distributed.elastic</code> (torchrun) 实现自动重启并从最近的 checkpoint 恢复训练。<ul>
+<li><em>Hint</em>: 关键在于 Checkpoint 的保存频率和加载逻辑，以及使用 <code>torchrun</code> 启动。</li>
+</ul>
+</li>
+<li><strong>CPFS 友好型 Dataloader</strong>：针对并行文件系统（如 CPFS/Lustre），元数据操作（<code>ls</code>, <code>open</code>）很慢，但吞吐很高。设计一个 Prompt，让代理优化 DataLoader：避免在每个 epoch 重新 <code>os.listdir</code> 遍历百万文件，而是将文件列表缓存到内存或生成的 JSON 索引文件中。</li>
+<li><strong>多机 Docker 环境构建</strong>：编写一个 <code>docker-compose.yml</code> 生成指令，模拟两个节点（Node A, Node B）。要求配置共享内存（shm_size）以支持 PyTorch DataLoader，并开放正确的端口用于 NCCL 通信。</li>
+</ol>
+<details>
+<summary>点击查看练习题答案方向</summary>
+<ol>
+<li><strong>VRAM 公式</strong>：$Mem \approx (Parameters + Gradients + Optimizer) + Activations$。对于 AdamW + FP16，静态内存约为参数量的 16-20 倍字节（bytes），激活值取决于架构和 batch size。</li>
+<li><strong>指纹脚本</strong>：不仅要用 python 库，还要调用 shell 命令（如 <code>lscpu</code>, <code>nvidia-smi</code>）。</li>
+<li><strong>设备选择</strong>：<code>device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"</code>。</li>
+<li><strong>Elastic Training</strong>：需要代码能够幂等地加载 checkpoint，并且不依赖固定的 <code>RANK</code> 环境变量（由 torchrun 动态分配）。</li>
+<li><strong>元数据缓存</strong>：一次性扫描生成 <code>file_list.json</code>。Dataloader 初始化时只读这个 JSON。</li>
+<li><strong>Docker NCCL</strong>：关键配置 <code>shm_size: '8gb'</code>，环境变量 <code>NCCL_SOCKET_IFNAME</code>，以及 <code>--network host</code> 或端口映射。</li>
+</ol>
+</details>
+<hr />
+<h2 id="8-gotchas">8. 常见陷阱与错误 (Gotchas)</h2>
+<h3 id="1-num_workers">1. <code>num_workers</code> 的内存爆炸</h3>
+<ul>
+<li><strong>现象</strong>：程序刚跑起来，系统内存（RAM）就飙升直到死机。</li>
+<li><strong>原因</strong>：PyTorch DataLoader 的多进程采用 fork 模式。如果你在 Dataset 的 <code>__init__</code> 里加载了巨大的数据对象（如一个 10GB 的 Python List），每个 worker 进程都会复制一份内存（Copy-on-Write 失败时）。</li>
+<li><strong>调试</strong>：要求代理将大数据的加载移到 <code>__getitem__</code> 中，或者使用内存映射（mmap）。</li>
+</ul>
+<h3 id="2-nccl-watchdog-timeout">2. NCCL 通信超时 (Watchdog Timeout)</h3>
+<ul>
+<li><strong>现象</strong>：多机训练中，训练卡在某处，然后报错 <code>NCCL watchdog timeout</code>。</li>
+<li><strong>原因</strong>：通常是某张卡的处理速度慢于其他卡（硬件故障或负载不均），或者网络防火墙阻挡了通信端口。</li>
+<li><strong>调试</strong>：设置环境变量 <code>NCCL_DEBUG=INFO</code> 甚至 <code>NCCL_DEBUG=DETAIL</code>，查看具体卡在哪一步集合通信（AllReduce/Broadcast）。</li>
+</ul>
+<h3 id="3-cpu-gpu">3. "CPU 瓶颈" 伪装成 "GPU 问题"</h3>
+<ul>
+<li><strong>现象</strong>：GPU 利用率在 0% 和 100% 之间剧烈跳变。</li>
+<li><strong>原因</strong>：数据预处理太慢（如在 CPU 上做繁重的图像增强）。</li>
+<li><strong>调试</strong>：将预处理逻辑移到 GPU 上（如使用 NVIDIA DALI 或 Kornia），或者增加 CPU 核心分配。</li>
+</ul>
+<h3 id="4-barrier">4. 忘记 <code>barrier()</code></h3>
+<ul>
+<li><strong>现象</strong>：只在 rank 0 下载数据，但 rank 1 试图立刻读取，导致“文件未找到”报错。</li>
+<li><strong>解决</strong>：在非并行操作（如下载数据、创建目录）前后，必须插入 <code>dist.barrier()</code>，确保所有进程同步。</li>
+</ul>
+<h3 id="5_1">5. 僵尸进程</h3>
+<ul>
+<li><strong>现象</strong>：训练脚本 Crash 后，显存依然被占用。</li>
+<li><strong>原因</strong>：Python 主进程死了，但子进程（DataLoader workers）没死透。</li>
+<li><strong>解决</strong>：养成习惯使用 <code>pkill -f python</code> 或 <code>killall python</code> 清理环境，或者用 <code>torchrun</code> 管理进程生命周期。</li>
+</ul>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter5.html" class="nav-link prev">← Chapter 05: 提高可复现性——环境、依赖、数据与随机性</a><a href="chapter7.html" class="nav-link next">Chapter 07: 脚本化：把“对话”固化成可靠命令 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

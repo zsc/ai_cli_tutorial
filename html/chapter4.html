@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>Chapter 04: 上下文工程：让代理理解你的仓库，而不是猜</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 01] 终端与 Unix 工作习惯：让“人类指令”天然更清晰</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 02: OpenAI Codex / Gemini CLI / Claude Code：异同、边界与选型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 03] 核心：如何写“人类指令”——把自然语言变成可执行规格</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 04: 上下文工程：让代理理解你的仓库，而不是猜</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 05: 提高可复现性——环境、依赖、数据与随机性</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 06] 计算天梯与存储：从 CPU 到多机多卡的工程现实</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 07: 脚本化：把“对话”固化成可靠命令</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 08: Makefile (或 Just/Taskfile) —— 把任务变成依赖图与默认入口</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 09: Git 与代码库卫生：让代理产物“可合并、可回滚、可审查”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 10: 提示词与项目指令管理：把“好指令”变成资产</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 11: MCP 与能力封装——把工具接进代理，把代理接进系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 12: 评测与调试：把“感觉更好”变成“指标更好”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 13: 安全、权限与成本控制——让代理可用在真实工程里</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 14: 与 GUI 程序互动：Puppeteer / Selenium / browser-use</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 15] 团队协作与知识沉淀：把个人技巧变成团队能力</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 16] 运行结果可视化与报告生成：将“运行结果”转化为“人类洞察”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter17.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 17: 代理工作流设计：从交互式到全自动的升级路径</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter18.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 18] 端到端案例：指令 → 流水线 → 报告（可复制）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="pre-CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="chapter-04">Chapter 04: 上下文工程：让代理理解你的仓库，而不是猜</h1>
+<blockquote>
+<p><strong>本章目标</strong>：掌握构建<strong>高信噪比上下文包（Context Package）</strong>的工程方法。
+<strong>核心理念</strong>：AI 代理（Agent）是<strong>无状态的（Stateless）</strong>。它不拥有你的项目，它只拥有你<strong>此时此刻</strong>喂给它的片段。
+<strong>关键转变</strong>：从“依赖对话记忆”转向“依赖文件定义”；从“把代码全贴进去”转向“构建项目骨架”。</p>
+</blockquote>
+<h2 id="041">04.1 开篇：上下文即智商</h2>
+<p>在使用 OpenAI Codex、Claude Code 或 Gemini CLI 时，你是否遇到过以下情况？</p>
+<ol>
+<li><strong>幻觉引用</strong>：AI 调用了一个你项目中根本不存在的函数 <code>utils.process_data()</code>。</li>
+<li><strong>风格冲突</strong>：你用 TypeScript，它非要用 <code>require()</code> 而不是 <code>import</code>，或者即使你用了 ESLint，它还是写出了违反规则的代码。</li>
+<li><strong>遗忘</strong>：在对话第 10 轮，它忘记了第 1 轮你说的“不要修改数据库 Schema”。</li>
+<li><strong>迷失</strong>：当你把 50 个文件全部喂进去后，它连最简单的逻辑都改不对了。</li>
+</ol>
+<p>这些不是 AI “变笨了”，而是<strong>信噪比（Signal-to-Noise Ratio）</strong>太低。</p>
+<p><strong>上下文工程（Context Engineering）</strong> 是一门关于<strong>“剪裁”</strong>的艺术。你的目标是将 Gigabytes 级别的项目知识，压缩进几千或几万 Token 的“注意力窗口”中，同时保持逻辑的连贯性和事实的准确性。</p>
+<p><strong>Rule of Thumb</strong>：</p>
+<blockquote>
+<p><strong>如果一个新入职的人类同事不看文档就不知道这件事，那么 AI 代理也绝对猜不到。</strong></p>
+</blockquote>
+<hr />
+<h2 id="042">04.2 上下文的三层金字塔模型</h2>
+<p>为了系统化地构建 Prompt，我们将上下文分为三个频次层级。每一次高效的交互，实际上都是这三层信息的<strong>交集</strong>。</p>
+<div class="codehilite"><pre><span></span><code>       ^ 变化频率：高 (每条指令都变)
+       |
+       |   +---------------------------+
+       |   |  L3. 任务 (Task &amp; Goal)   |  --&gt; 矛头：当前要干什么
+       |   +---------------------------+
+       |   |  L2. 约定 (Conventions)   |  --&gt; 护栏：怎么干才符合规范
+       |   +---------------------------+
+       |   |  L1. 事实 (Project Facts) |  --&gt; 地图：有什么资源可用
+       |   +---------------------------+
+       |
+       v 变化频率：低 (数周/数月变一次)
+</code></pre></div>
+
+<h3 id="l1-facts-the-map">L1. 事实层 (Facts) - "The Map"</h3>
+<p>这是客观存在的硬约束。</p>
+<ul>
+<li><strong>内容</strong>：目录结构、依赖库版本（Python 3.9 vs 3.12）、核心类/接口定义、数据库 Schema。</li>
+<li><strong>特性</strong>：它是<strong>只读</strong>的（除非任务是重构）。如果 AI 搞错了这一层，代码根本跑不起来。</li>
+<li><strong>工程化手段</strong>：<code>tree</code> 命令、接口提取脚本、<code>requirements.txt</code> / <code>package.json</code>。</li>
+</ul>
+<h3 id="l2-conventions-the-rules">L2. 约定层 (Conventions) - "The Rules"</h3>
+<p>这是团队的主观偏好。AI 模型训练自海量开源代码，它见过 100 种写 Python 的方式，你需要告诉它<strong>你</strong>选了哪一种。</p>
+<ul>
+<li><strong>内容</strong>：命名规范（Snake vs Camel）、错误处理策略（Log vs Throw）、测试框架选择、UI 库的最佳实践。</li>
+<li><strong>特性</strong>：如果不明确指定，AI 会回退到“训练数据的平均值”，导致代码风格割裂。</li>
+<li><strong>工程化手段</strong>：项目级指令文件（如 <code>AGENTS.md</code>）、Lint 配置文件。</li>
+</ul>
+<h3 id="l3-task-the-action">L3. 任务层 (Task) - "The Action"</h3>
+<p>这是你当前意图的直接表达。</p>
+<ul>
+<li><strong>内容</strong>：Bug 的报错日志、新需求的 User Story、需要修改的具体文件路径。</li>
+<li><strong>特性</strong>：必须极其具体。</li>
+<li><strong>工程化手段</strong>：清晰的动词、具体的 Diff 要求、验收标准。</li>
+</ul>
+<hr />
+<h2 id="043-agentsmd">04.3 仓库“宪法”：<code>AGENTS.md</code> 设计规范</h2>
+<p>为了解决 <strong>L2 约定层</strong> 的问题，我们需要一个专门写给 AI 看的 README。不管你用什么工具，都可以通过 <code>cat AGENTS.md</code> 将其注入上下文。</p>
+<p>推荐在项目根目录维护 <code>AGENTS.md</code>（或 <code>.clauderc</code> / <code>.cursorrules</code>，视工具而定，但 Markdown 是通用的）。</p>
+<h3 id="_1">标准模板（请复制并在项目中使用）</h3>
+<div class="codehilite"><pre><span></span><code><span class="gh"># AI Agent Operational Protocol (AGENTS.md)</span>
+
+<span class="k">&gt; </span><span class="ge">This document defines the rules, conventions, and facts for AI agents working on this repository.</span>
+<span class="k">&gt; </span><span class="ge">**All generated code must adhere to these rules.**</span>
+
+<span class="gu">## 1. Environment &amp; Stack (事实)</span>
+
+<span class="k">-</span><span class="w"> </span><span class="gs">**Runtime**</span>: Node.js 20.x LTS
+<span class="k">-</span><span class="w"> </span><span class="gs">**Package Manager**</span>: pnpm (do not use npm/yarn)
+<span class="k">-</span><span class="w"> </span><span class="gs">**Framework**</span>: NestJS 10 (Express adapter)
+<span class="k">-</span><span class="w"> </span><span class="gs">**Database**</span>: PostgreSQL 15 (via TypeORM)
+<span class="k">-</span><span class="w"> </span><span class="gs">**Test**</span>: Jest for units, Supertest for e2e
+
+<span class="gu">## 2. Coding Standards (约定 - 代码风格)</span>
+
+<span class="k">-</span><span class="w"> </span><span class="gs">**Strict Typing**</span>: No <span class="sb">`any`</span>. Use <span class="sb">`unknown`</span> if necessary, but prefer strict interfaces.
+<span class="k">-</span><span class="w"> </span><span class="gs">**Async/Await**</span>: Always use async/await. No <span class="sb">`.then()`</span> chains.
+<span class="k">-</span><span class="w"> </span><span class="gs">**Exports**</span>: Use named exports (<span class="sb">`export const foo`</span>), not default exports.
+<span class="k">-</span><span class="w"> </span><span class="gs">**Comments**</span>: JSDoc for public methods only. No inline comments explaining &quot;what&quot; code does, only &quot;why&quot;.
+
+<span class="gu">## 3. Architecture Patterns (约定 - 架构)</span>
+
+<span class="k">-</span><span class="w"> </span><span class="gs">**Hexagonal**</span>: Domain logic goes in <span class="sb">`src/domain`</span>. Infrastructure goes in <span class="sb">`src/infra`</span>.
+<span class="k">-</span><span class="w"> </span><span class="gs">**Error Handling**</span>: Use <span class="sb">`AppError`</span> class. Do not throw generic <span class="sb">`Error`</span>.
+<span class="k">-</span><span class="w"> </span><span class="gs">**Config**</span>: All env vars must be validated in <span class="sb">`src/config/env.schema.ts`</span>.
+
+<span class="gu">## 4. Workflow Rules (约定 - 行为)</span>
+
+<span class="k">-</span><span class="w"> </span><span class="gs">**No Blind Dep Upgrades**</span>: Do not upgrade dependencies unless explicitly asked.
+<span class="k">-</span><span class="w"> </span><span class="gs">**Test First**</span>: When fixing bugs, create a failing reproduction test case first.
+<span class="k">-</span><span class="w"> </span><span class="gs">**Verify**</span>: Output the command to run tests after generating code.
+
+<span class="gu">## 5. Critical Paths (事实 - 地图)</span>
+
+<span class="k">-</span><span class="w"> </span>Auth Logic: <span class="sb">`src/modules/auth`</span>
+<span class="k">-</span><span class="w"> </span>Database Models: <span class="sb">`src/infra/database/entities`</span>
+</code></pre></div>
+
+<p><strong>使用技巧</strong>：
+在你的 Shell 配置（<code>.zshrc</code> / <code>.bashrc</code>）中添加别名，每次向 CLI 提问时自动带上“宪法”：</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Example alias</span>
+<span class="nb">alias</span><span class="w"> </span><span class="nv">ask</span><span class="o">=</span><span class="s1">&#39;cat AGENTS.md | llm-cli&#39;</span>
+</code></pre></div>
+
+<p>或者在长对话开始时，先发送：<code>Read AGENTS.md and confirm you understand the project constraints.</code></p>
+<hr />
+<h2 id="044-raw-code-skeleton">04.4 上下文瘦身：从 Raw Code 到 Skeleton</h2>
+<p><strong>L1 事实层</strong>最大的挑战是 token 消耗。直接把 50 个源文件丢进去既浪费钱又干扰 AI。你需要学会<strong>“提取骨架”</strong>。</p>
+<h3 id="1-tree-engineering">1. 智能的文件树 (Tree Engineering)</h3>
+<p>不要直接用 <code>tree</code>。你需要过滤掉无关信息。</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># ❌ Bad: 包含所有噪音</span>
+tree
+
+<span class="c1"># ✅ Good: 排除构建产物、依赖、git目录，限制深度</span>
+tree<span class="w"> </span>-I<span class="w"> </span><span class="s1">&#39;node_modules|dist|build|coverage|__pycache__|.git&#39;</span><span class="w"> </span>-L<span class="w"> </span><span class="m">3</span><span class="w"> </span>--dirsfirst
+</code></pre></div>
+
+<p><strong>Rule of Thumb</strong>: 文件树主要用于让 AI 知道<strong>“去哪里找代码”</strong>以及<strong>“不要重复造轮子”</strong>（比如看到 <code>utils/date.ts</code> 就不自己写日期格式化了）。</p>
+<h3 id="2-skeletonization">2. 代码骨架化 (Skeletonization)</h3>
+<p>AI 理解现有代码通常只需要知道<strong>接口（Signature）</strong>，而不需要知道<strong>实现（Implementation）</strong>。</p>
+<p>假设你有 500 行的 Python 代码，你只需要保留类名、方法名和 Docstring。</p>
+<p><strong>示例：如何手动制作骨架</strong></p>
+<p><em>原始代码 (Heavy):</em></p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">PaymentProcessor</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">charge</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">user_id</span><span class="p">,</span> <span class="n">amount</span><span class="p">):</span>
+        <span class="c1"># ... 50 lines of Stripe API integration ...</span>
+        <span class="c1"># ... complex error handling ...</span>
+        <span class="c1"># ... logging ...</span>
+        <span class="k">return</span> <span class="n">result</span>
+</code></pre></div>
+
+<p><em>骨架上下文 (Light):</em></p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">PaymentProcessor</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">charge</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">user_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">amount</span><span class="p">:</span> <span class="n">Decimal</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">TransactionResult</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Charges the user via Stripe. Raises PaymentError on failure.&quot;&quot;&quot;</span>
+        <span class="o">...</span>
+</code></pre></div>
+
+<p><strong>工程化工具</strong>：</p>
+<ul>
+<li><strong>TypeScript</strong>: 使用 <code>tsc --declaration --emitDeclarationOnly</code> 生成 <code>.d.ts</code> 文件喂给 AI。</li>
+<li><strong>Python</strong>: 使用 <code>pycln</code> 或简单的 <code>grep</code> 正则提取 <code>def</code>/<code>class</code> 行。</li>
+<li><strong>Rust</strong>: 发送 <code>cargo doc</code> 生成的文档结构或仅发送 <code>pub fn</code> 定义。</li>
+</ul>
+<hr />
+<h2 id="045-prompt">04.5 “上下文漏斗”：Prompt 的组装流程</h2>
+<p>当你要执行一个复杂任务（如“重构整个模块”）时，遵循<strong>上下文漏斗（Context Funnel）</strong>流程：</p>
+<ol>
+<li>
+<p><strong>Level 1: 广度扫描 (The Scan)</strong></p>
+<ul>
+<li><strong>输入</strong>：<code>AGENTS.md</code> + 过滤后的 <code>tree</code>。</li>
+<li><strong>指令</strong>：“我需要修改支付逻辑。基于目录结构，请指出我可能需要查看哪些文件？”</li>
+<li><strong>AI 输出</strong>：推荐 <code>src/payment/*</code> 和 <code>src/models/user.ts</code>。</li>
+</ul>
+</li>
+<li>
+<p><strong>Level 2: 精度锁定 (The Fetch)</strong></p>
+<ul>
+<li><strong>输入</strong>：AI 推荐的那 3-5 个文件的<strong>骨架</strong>或<strong>全文</strong>（视文件大小而定）。</li>
+<li><strong>指令</strong>：“这是相关文件的代码。我想在 <code>charge</code> 函数中增加货币检查。”</li>
+</ul>
+</li>
+<li>
+<p><strong>Level 3: 任务执行 (The Action)</strong></p>
+<ul>
+<li><strong>输入</strong>：聚焦后的 1 个核心文件 + 明确的 Diff 要求。</li>
+<li><strong>指令</strong>：“重写 <code>charge</code> 方法，添加以下逻辑... 输出 Diff。”</li>
+</ul>
+</li>
+</ol>
+<p><strong>为什么这样做？</strong></p>
+<ul>
+<li>避免了一次性塞入无关代码导致的“迷失”。</li>
+<li>让 AI 参与“寻址”过程，增加了它对项目结构的理解。</li>
+</ul>
+<hr />
+<h2 id="046">04.6 记忆替代：将对话状态持久化</h2>
+<p>AI 聊久了会“失忆”。对话历史越长，早期的指令权重越低。</p>
+<p><strong>反模式</strong>：</p>
+<blockquote>
+<p>"User: 不对，记得我刚才说的吗？要用 UUID。"
+"AI: 对不起，我修正一下..."
+(三轮对话后)
+"AI: ID: 123 (Integer)"</p>
+</blockquote>
+<p><strong>正确模式：决策落盘 (Decision Logging)</strong>
+不要试图纠正 AI 的记忆，要纠正<strong>文档</strong>。</p>
+<ol>
+<li>如果 AI 犯错（比如用了错误的 ID 类型），不要只是骂它。</li>
+<li>更新 <code>AGENTS.md</code> 或创建一个临时的 <code>rules.txt</code>。</li>
+<li><strong>重启会话（Reset Session）</strong>。</li>
+<li>在新的会话中注入更新后的规则。</li>
+</ol>
+<p><strong>Rule of Thumb</strong>:</p>
+<blockquote>
+<p><strong>任何超过 3 轮对话才达成的共识，都必须写入文件，然后清空上下文。</strong></p>
+</blockquote>
+<hr />
+<h2 id="047">04.7 动态上下文：运行时信息</h2>
+<p>除了静态代码，动态的运行时信息也是上下文的关键部分。</p>
+<ul>
+<li><strong>错误日志</strong>：不要只发 <code>Error: 500</code>。<ul>
+<li>✅ <strong>Good Context</strong>: 完整的 Traceback + 出错前的输入参数 + 相关的环境变量（脱敏后）。</li>
+</ul>
+</li>
+<li><strong>数据库状态</strong>：<ul>
+<li>不要发整个 SQL Dump。</li>
+<li>✅ <strong>Good Context</strong>: <code>\d users</code> (表结构) + <code>SELECT * FROM users LIMIT 1</code> (数据样例)。</li>
+</ul>
+</li>
+<li><strong>Git Diff</strong>:<ul>
+<li>在让 AI 写 Commit Message 或 Code Review 时，<code>git diff --staged</code> 是唯一的真理。</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="048">04.8 本章小结</h2>
+<ol>
+<li><strong>上下文工程是减法艺术</strong>：更多的信息 $\neq$ 更好的结果。高信噪比才是关键。</li>
+<li><strong>AGENTS.md 是锚点</strong>：它把 L2 约定层固化下来，让不同的 AI 代理（或人类）都能遵守同一套规则。</li>
+<li><strong>分步喂食</strong>：先给地图（Tree），再给骨架（Skeleton），最后给血肉（Code）。</li>
+<li><strong>文件即记忆</strong>：不要依赖 Chat History，把所有决策（Decisions）变成文件（Files）。</li>
+</ol>
+<hr />
+<h2 id="049">04.9 练习题</h2>
+<h3 id="_2">基础题（熟悉材料）</h3>
+<ol>
+<li><strong>Q1 (文件过滤)</strong>: 你的项目里有 <code>node_modules</code> (500MB) 和 <code>logs</code> (2GB)。写出一个 <code>tree</code> 命令，只展示 <code>src</code> 和 <code>config</code> 目录，且不显示任何隐藏文件。</li>
+<li><strong>Q2 (宪法起草)</strong>: 你的团队规定：所有数据库时间字段必须存为 UTC，且变量名以 <code>_at</code> 结尾。请将此规则写成 Markdown 格式，放入 <code>AGENTS.md</code> 的合适章节。</li>
+<li><strong>Q3 (信噪比分析)</strong>: 为什么在让 AI 修复一个 React 组件的样式 Bug 时，发送后端的 <code>Dockerfile</code> 是有害的？</li>
+</ol>
+<h3 id="_3">挑战题（深入思考）</h3>
+<ol start="4">
+<li><strong>Q4 (骨架提取脚本)</strong>: 编写一个简单的 Shell 函数或脚本（可以使用 <code>grep</code> 或 <code>sed</code>），能够读取一个 Python 文件，只打印出 <code>class</code> 定义、<code>def</code> 函数定义和它们的 Docstring，去除所有具体代码行。<ul>
+<li><em>Hint</em>: 利用缩进或正则匹配。</li>
+</ul>
+</li>
+<li><strong>Q5 (上下文恢复)</strong>: 你正在处理一个长达 3 天的复杂重构任务。现在的 Chat Session 已经包含了 50 次对话，AI 开始变得迟钝且容易出错。你需要开启一个新的 Session。你该如何准备“交接文档”，让新的 Session 能无缝衔接？</li>
+</ol>
+<hr />
+<h3 id="_4">练习题提示与参考答案</h3>
+<details>
+<summary><strong>点击展开参考答案</strong></summary>
+<ul>
+<li><strong>Q1 Answer</strong>: <code>tree src config -I 'node_modules|logs' --noreport</code> (或者利用 <code>.gitignore</code> 如果有相应配置)。</li>
+<li><strong>Q2 Answer</strong>:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="gu">## Database Conventions</span>
+
+<span class="k">-</span><span class="w"> </span><span class="gs">**Timezone**</span>: All timestamps must be stored in UTC.
+<span class="k">-</span><span class="w"> </span><span class="gs">**Naming**</span>: Timestamp columns/variables must use the <span class="sb">`_at`</span> suffix (e.g., <span class="sb">`created_at`</span>, <span class="sb">`updated_at`</span>), never <span class="sb">`_time`</span> or <span class="sb">`_date`</span>.
+</code></pre></div>
+
+<ul>
+<li><strong>Q3 Answer</strong>: 1. <strong>消耗 Token</strong>：浪费预算。2. <strong>注意力分散</strong>：AI 可能会尝试去后端配置里找问题，产生幻觉。3. <strong>误导</strong>：如果 Dockerfile 里有一些环境变量设置，可能会让 AI 误判前端的构建环境。</li>
+<li><strong>Q4 Answer (Simple approach)</strong>:</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 这是一个极其简化的 grep 版本，仅作示意</span>
+grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">&quot;^\s*(class|def)\s+&quot;</span><span class="w"> </span>myfile.py
+<span class="c1"># 更完善的做法是使用 python 的 ast 模块进行解析</span>
+</code></pre></div>
+
+<ul>
+<li><strong>Q5 Answer (Strategy)</strong>:<ol>
+<li><strong>Summary</strong>: 让当前的 AI 总结：“我们要解决什么问题？目前改了哪些文件？哪一步卡住了？下一步计划是什么？”</li>
+<li><strong>Files</strong>: 整理所有已修改文件的列表。</li>
+<li><strong>Snapshot</strong>: 运行当前的测试，记录报错信息。</li>
+<li><strong>New Prompt</strong>: 将 <code>AGENTS.md</code> + 这里的 Summary + 报错信息 作为新 Session 的第一条 Prompt。</li>
+</ol>
+</li>
+</ul>
+</details>
+<hr />
+<h2 id="0410-gotchas">04.10 常见陷阱与错误 (Gotchas)</h2>
+<p>| 陷阱 | 典型表现 | 调试/修正技巧 |</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">陷阱</th>
+<th style="text-align: left;">典型表现</th>
+<th style="text-align: left;">调试/修正技巧</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>The "Copy-Paste" Dump</strong></td>
+<td style="text-align: left;">选中整个文件夹拖进输入框，然后问“为什么跑不通？”</td>
+<td style="text-align: left;"><strong>Fix</strong>: 永远先用 <code>tree</code> 确认你发了什么。如果没有过滤 <code>node_modules</code> 或 <code>build</code> 产物，AI 看到的 90% 都是垃圾。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>The Implicit Context</strong></td>
+<td style="text-align: left;">"把那个函数改一下。" (哪个函数？哪个文件？)</td>
+<td style="text-align: left;"><strong>Fix</strong>: 强迫自己写全路径。<code>src/utils/math.ts</code> 里的 <code>calculateTotal</code>。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Token Limit Truncation</strong></td>
+<td style="text-align: left;">CLI 提示 "Input too long"，工具自动截断了上下文的中间部分。</td>
+<td style="text-align: left;"><strong>Fix</strong>: 截断通常发生在中间或开头，导致定义丢失。<strong>必须</strong>手动分批发送，或者使用骨架化（Skeletonization）技术。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sensitive Data Leak</strong></td>
+<td style="text-align: left;">在 <code>AGENTS.md</code> 里写死了测试用的 AWS Key，然后 push 到了 GitHub。</td>
+<td style="text-align: left;"><strong>Fix</strong>: <code>AGENTS.md</code> 是文档，也是代码。必须经过 Code Review。Secrets 永远通过环境变量传递，只告诉 AI 变量名（<code>process.env.AWS_KEY</code>），不告诉值。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>The "Stale" Context</strong></td>
+<td style="text-align: left;">你在编辑器里改了代码，但忘记重新把文件内容发给 CLI 中的 AI。</td>
+<td style="text-align: left;"><strong>Fix</strong>: 使用集成了文件系统监听的工具，或者养成习惯：每次人类手动修改后，运行 <code>cat changed_file.py</code> 刷新 AI 的上下文。</td>
+</tr>
+</tbody>
+</table>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter3.html" class="nav-link prev">← [Chapter 03] 核心：如何写“人类指令”——把自然语言变成可执行规格</a><a href="chapter5.html" class="nav-link next">Chapter 05: 提高可复现性——环境、依赖、数据与随机性 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

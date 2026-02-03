@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>[Chapter 15] 团队协作与知识沉淀：把个人技巧变成团队能力</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 01] 终端与 Unix 工作习惯：让“人类指令”天然更清晰</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 02: OpenAI Codex / Gemini CLI / Claude Code：异同、边界与选型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 03] 核心：如何写“人类指令”——把自然语言变成可执行规格</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 04: 上下文工程：让代理理解你的仓库，而不是猜</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 05: 提高可复现性——环境、依赖、数据与随机性</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 06] 计算天梯与存储：从 CPU 到多机多卡的工程现实</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 07: 脚本化：把“对话”固化成可靠命令</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 08: Makefile (或 Just/Taskfile) —— 把任务变成依赖图与默认入口</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 09: Git 与代码库卫生：让代理产物“可合并、可回滚、可审查”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 10: 提示词与项目指令管理：把“好指令”变成资产</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 11: MCP 与能力封装——把工具接进代理，把代理接进系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 12: 评测与调试：把“感觉更好”变成“指标更好”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 13: 安全、权限与成本控制——让代理可用在真实工程里</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 14: 与 GUI 程序互动：Puppeteer / Selenium / browser-use</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 15] 团队协作与知识沉淀：把个人技巧变成团队能力</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 16] 运行结果可视化与报告生成：将“运行结果”转化为“人类洞察”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter17.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 17: 代理工作流设计：从交互式到全自动的升级路径</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter18.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 18] 端到端案例：指令 → 流水线 → 报告（可复制）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="pre-CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="chapter-15">[Chapter 15] 团队协作与知识沉淀：把个人技巧变成团队能力</h1>
+<blockquote>
+<p><strong>本章核心论点</strong>：
+在 AI 辅助编程时代，团队最大的风险不是“AI 甚至能写错代码”，而是<strong>“每个人都在用不同的魔法构建私有的黑盒”</strong>。</p>
+<p><strong>学习目标</strong>：</p>
+<ol>
+<li><strong>资产化</strong>：将 Prompt 从聊天框里的“一次性消耗品”变为 Git 仓库里的“持久化资产”。</li>
+<li><strong>宪法化</strong>：制定 <code>AGENTS.md</code>，强制 AI 遵守团队的代码、架构与安全红线。</li>
+<li><strong>证据化</strong>：在 Code Review 中，用“可验证的证据包”取代“口头承诺”。</li>
+<li><strong>知识流</strong>：利用 AI 将隐性知识（代码逻辑）自动转化为显性知识（ADR/文档）。</li>
+</ol>
+</blockquote>
+<hr />
+<h2 id="151">15.1 团队协作的“熵增”危机</h2>
+<p>在引入 Codex/Claude/Gemini 后，如果不加干预，团队协作通常会出现以下<strong>熵增（Chaos）</strong>现象：</p>
+<ol>
+<li><strong>风格分裂</strong>：A 用 AI 生成的代码喜欢用 <code>List Comprehension</code>，B 的 AI 喜欢写 <code>for loop</code>，代码库一致性崩塌。</li>
+<li><strong>上下文孤岛</strong>：Bug 是修好了，但只有 A 和他的 AI 知道那个复杂的 Regex 是怎么推导出来的。</li>
+<li><strong>幻觉蔓延</strong>：新员工直接用 AI 生成代码，没有经过资深员工设定的“护栏”检查，引入了次优或不安全的依赖。</li>
+</ol>
+<p>为了对抗熵增，我们需要建立<strong>AI 协作的三大支柱</strong>：<strong>共享上下文</strong>、<strong>标准化指令</strong>、<strong>证据链交付</strong>。</p>
+<hr />
+<h2 id="152-the-shared-context">15.2 第一支柱：共享上下文（The Shared Context）</h2>
+<p>不要指望每个成员每次都手动复制粘贴团队规范给 AI。规范必须存在于仓库根目录，成为 AI 的“入职手册”。</p>
+<h3 id="1521-agentsmd">15.2.1 项目宪法：<code>AGENTS.md</code></h3>
+<p>在项目根目录创建 <code>AGENTS.md</code>（或 <code>.github/copilot-instructions.md</code>, <code>CLAUDE.md</code>，视工具支持而定）。这不仅是给人看的，更是给 AI 读的 <strong>System Prompt 扩展</strong>。</p>
+<h4 id="agentsmd"><code>AGENTS.md</code> 黄金模板（可以直接抄）</h4>
+<div class="codehilite"><pre><span></span><code><span class="gh"># AI Agent Instructions for Project [Name]</span>
+
+<span class="gu">## 1. 角色设定 (Role)</span>
+你是一名资深 [Python/Go/Rust] 后端工程师，专注于高并发与可维护性。
+你的工作准则：
+
+<span class="k">-</span><span class="w"> </span>宁可报错，不要静默失败。
+<span class="k">-</span><span class="w"> </span>优先使用标准库，引入新依赖需明确理由。
+<span class="k">-</span><span class="w"> </span>代码必须包含类型注解 (Type Hints)。
+
+<span class="gu">## 2. 核心约束 (Critical Constraints)</span>
+
+<span class="k">-</span><span class="w"> </span>[禁止] 修改 <span class="sb">`migrations/`</span> 目录下的历史文件，只允许新增。
+<span class="k">-</span><span class="w"> </span>[禁止] 在代码中硬编码任何 Secret/Token，必须通过 <span class="sb">`os.getenv`</span> 获取。
+<span class="k">-</span><span class="w"> </span>[强制] 所有的日期时间处理必须使用 UTC。
+<span class="k">-</span><span class="w"> </span>[强制] 任何 API 变更必须同步更新 <span class="sb">`docs/openapi.yaml`</span>。
+
+<span class="gu">## 3. 技术栈偏好 (Tech Stack)</span>
+
+<span class="k">-</span><span class="w"> </span>Testing: 使用 <span class="sb">`pytest`</span>，不要用 <span class="sb">`unittest`</span>。
+<span class="k">-</span><span class="w"> </span>Linting: 符合 <span class="sb">`ruff`</span> 默认规则。
+<span class="k">-</span><span class="w"> </span>ORM: 使用 SQLAlchemy 2.0 风格 (select syntax)，禁止 1.4 风格。
+
+<span class="gu">## 4. 交付物标准 (Deliverables)</span>
+当你完成任务时，必须提供：
+
+<span class="k">1.</span> 修改后的代码。
+<span class="k">2.</span> 用于验证修改的 CLI 命令或测试脚本。
+<span class="k">3.</span> 如果修改了逻辑，简述原因。
+</code></pre></div>
+
+<h3 id="1522">15.2.2 上下文分层策略</h3>
+<p>不要把所有东西都塞进一个文件。建立分层的上下文管理：</p>
+<p>| 层级 | 文件位置 | 内容示例 | 变更频率 |</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">层级</th>
+<th style="text-align: left;">文件位置</th>
+<th style="text-align: left;">内容示例</th>
+<th style="text-align: left;">变更频率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>L1 宪法</strong></td>
+<td style="text-align: left;"><code>ROOT/AGENTS.md</code></td>
+<td style="text-align: left;">全局红线、技术栈、交付标准</td>
+<td style="text-align: left;">低 (月度)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>L2 模块</strong></td>
+<td style="text-align: left;"><code>src/module/README.md</code></td>
+<td style="text-align: left;">该模块的架构图、关键类说明</td>
+<td style="text-align: left;">中 (迭代期)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>L3 任务</strong></td>
+<td style="text-align: left;"><code>prompts/current_task_context.md</code></td>
+<td style="text-align: left;">本次任务的特定需求、报错日志</td>
+<td style="text-align: left;">高 (每次)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>协作流</strong>：团队成员在写指令时，习惯性附带：</p>
+<blockquote>
+<p>"Read <code>AGENTS.md</code> and <code>src/auth/README.md</code> first, then help me implement..."</p>
+</blockquote>
+<hr />
+<h2 id="153-prompt-as-code">15.3 第二支柱：标准化指令（Prompt as Code）</h2>
+<p>个人的 Prompt 技巧是不可扩展的。团队需要将高频任务的 Prompt <strong>代码化、版本化、模板化</strong>。</p>
+<h3 id="1531-prompts">15.3.1 建立 <code>prompts/</code> 目录</h3>
+<p>像管理脚本一样管理 Prompt。</p>
+<div class="codehilite"><pre><span></span><code>.
+├── prompts/
+│   ├── refactor.md      # 重构任务模板
+│   ├── unit_test.md     # 单元测试生成模板
+│   ├── bug_report.md    # 错误分析模板
+│   └── doc_gen.md       # 文档生成模板
+</code></pre></div>
+
+<h3 id="1532-prompt">15.3.2 结构化 Prompt 设计（技能块）</h3>
+<p>一个优秀的团队共享 Prompt 应该像一个<strong>函数</strong>：有参数、有步骤、有确定性输出。</p>
+<h4 id="promptsrefactormd">示例：<code>prompts/refactor.md</code></h4>
+<div class="codehilite"><pre><span></span><code><span class="gh"># 任务：代码重构</span>
+<span class="gh"># 用法：将待重构代码粘贴在 ---CODE--- 下方</span>
+
+<span class="gu">## 目标</span>
+重构提供的代码，以提高可读性和性能，但保持 <span class="gs">**外部行为不变 (Behavior Preservation)**</span>。
+
+<span class="gu">## 步骤</span>
+
+<span class="k">1.</span> <span class="gs">**分析**</span>：先列出当前代码的 Code Smell（代码异味）。
+<span class="k">2.</span> <span class="gs">**计划**</span>：列出重构计划，每一步做一个小改动。
+<span class="k">3.</span> <span class="gs">**安全网**</span>：在修改前，先写一个测试用例覆盖当前逻辑（如果尚未提供）。
+<span class="k">4.</span> <span class="gs">**执行**</span>：输出重构后的代码。
+<span class="k">5.</span> <span class="gs">**验证**</span>：提供运行测试的命令。
+
+<span class="gu">## 输出格式</span>
+请严格按照以下 Markdown 格式输出：
+<span class="gu">### 1. Analysis</span>
+...
+<span class="gu">### 2. Refactored Code</span>
+```python
+...
+</code></pre></div>
+
+<h3 id="3-verification">3. Verification</h3>
+<div class="codehilite"><pre><span></span><code>...
+</code></pre></div>
+
+<p>---CODE---
+(在此处粘贴代码)
+```</p>
+<p><strong>团队收益</strong>：无论谁来执行重构，输出的格式都是统一的，Code Reviewer 可以直接跳到 "Verification" 部分检查。</p>
+<hr />
+<h2 id="154-adr">15.4 第三支柱：决策留痕与 ADR</h2>
+<p>AI 写代码很快，但很容易丢失“为什么选择 A 方案而不是 B 方案”的思考过程。这是团队协作的噩梦。</p>
+<h3 id="1541-adr">15.4.1 引入“苏格拉底式 ADR 生成流”</h3>
+<p>不要只让 AI 写代码，要让 AI <strong>在这个过程中生成决策记录 (ADR)</strong>。</p>
+<p><strong>Workflow：</strong></p>
+<ol>
+<li><strong>提出问题</strong>：用户向 Agent 提出需求（例如：引入 Redis 做缓存）。</li>
+<li>
+<p><strong>强制辩论（指令）</strong>：
+    &gt; "在写代码之前，请作为架构师，列出引入 Redis 的三个方案（例如：直接用 Redis、用 Cache 库封装、用内存缓存），并分析各自的优缺点。"</p>
+</li>
+<li>
+<p><strong>决策快照</strong>：用户选择方案后，运行指令：
+    &gt; "根据刚才的讨论，生成一份 ADR 文档，保存为 <code>docs/adr/001-redis-cache.md</code>。"</p>
+</li>
+</ol>
+<h3 id="1542-pr">15.4.2 提交 PR 时的强制要求</h3>
+<p>在 Pull Request Template 中增加一项：</p>
+<ul>
+<li>[ ] <strong>AI 决策记录</strong>：如果是 AI 协助设计的架构变更，是否已附带了简短的 ADR 或对话摘要？</li>
+</ul>
+<hr />
+<h2 id="155-code-review-20">15.5 Code Review 2.0：人机协同审查</h2>
+<p>在 AI 时代，Review 的重点从“找语法错误”变为“找逻辑漏洞和幻觉”。</p>
+<h3 id="1551-the-evidence-packet">15.5.1 证据包（The Evidence Packet）</h3>
+<p>团队应达成共识：<strong>PR 不只是代码的集合，而是证据的集合。</strong></p>
+<p>AI 生成的代码，必须由 AI（或人）生成对应的<strong>验证证据</strong>。一个合格的 PR Description 应该包含：</p>
+<ul>
+<li><strong>Summary</strong>: AI 自动生成。</li>
+<li><strong>Test Evidence</strong>:<ul>
+<li>✅ 单元测试通过截图/日志。</li>
+<li>✅ 关键路径的 Curl 响应结果。</li>
+</ul>
+</li>
+<li><strong>Visual Evidence</strong> (前端必选): 改动前后的截图对比。</li>
+</ul>
+<h3 id="1552">15.5.2 双重审查机制</h3>
+<p>建立两条防线：</p>
+<ol>
+<li>
+<p><strong>AI Pre-review (自动化)</strong>：</p>
+<ul>
+<li>配置 CI 或本地脚本，让 Agent 读取 <code>git diff</code>。</li>
+<li>指令：<em>"你是严格的代码审计员。检查这份 Diff 是否包含硬编码密码？是否缺少注释？是否有明显的逻辑错误？"</em></li>
+<li>如果 AI 发现严重问题，直接自行打回，无需浪费人类时间。</li>
+</ul>
+</li>
+<li>
+<p><strong>Human Review (意图层)</strong>：</p>
+<ul>
+<li>人类 Reviewer 不再逐行看语法（假设 Linter 和 Test 已过）。</li>
+<li>核心问题：<em>"这段代码真的实现了业务意图吗？"</em> <em>"这个 Prompt 的思路对吗？"</em></li>
+</ul>
+</li>
+</ol>
+<hr />
+<h2 id="156">15.6 知识沉淀：从“私有对话”到“公有资产”</h2>
+<h3 id="1561-prompt">15.6.1 Prompt 的生命周期管理</h3>
+<p>当某个成员发现了一个绝妙的 Prompt（例如：能完美解决某个棘手的并发 Bug）：</p>
+<ol>
+<li><strong>提取</strong>：将该 Prompt 剥离具体业务数据，抽象成模板。</li>
+<li><strong>提交</strong>：通过 PR 提交到 <code>prompts/snippets/</code>。</li>
+<li><strong>广播</strong>：在周会或 Slack 上分享 <em>"New Skill Unlocked: Concurrent Debugging Prompt"</em>。</li>
+</ol>
+<h3 id="1562-failure-library">15.6.2 失败库（Failure Library）</h3>
+<p>AI 也会犯错。建立一个 <code>docs/ai_gotchas.md</code> 文件，记录那些<strong>“AI 容易搞砸的地方”</strong>。</p>
+<ul>
+<li><em>示例</em>：<ul>
+<li>"GPT-4 在处理我们的旧版 <code>datetime</code> 库时，总是忘记处理时区，必须在 Prompt 里显式强调 UTC。"</li>
+<li>"Claude 在写 SQL 时，倾向于使用 MySQL 8.0 语法，兼容 5.7 需要额外提示。"</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="_1">本章小结</h2>
+<p><strong>协作的本质是降低交易成本</strong>。在 AI 时代，团队通过以下方式降低成本：</p>
+<ol>
+<li><strong>统一协议</strong>：<code>AGENTS.md</code> 确保所有 AI 都在同一基准线上工作。</li>
+<li><strong>复用资产</strong>：<code>prompts/</code> 目录让新手也能拥有资深专家的指令能力。</li>
+<li><strong>信任机制</strong>：通过“证据包”和“ADR”，让生成的代码可审计、可信赖。</li>
+</ol>
+<hr />
+<h2 id="exercises">练习题 (Exercises)</h2>
+<h3 id="_2">基础题</h3>
+<ol>
+<li><strong>起草宪法</strong>：编写一份适用于你当前项目的 <code>AGENTS.md</code>。必须包含：<ul>
+<li>角色设定。</li>
+<li>3 条不可逾越的“负面约束”（Negative Constraints）。</li>
+<li>针对测试代码的具体要求。</li>
+<li><em>Hint</em>: 想想你最近一次 Code Review 给别人的评论是什么？把它写进去。</li>
+</ul>
+</li>
+<li><strong>Prompt 模板化</strong>：找出一个你最近重复写了 3 次以上的指令（比如写单元测试、写 Swagger 文档），将其改写为通用的 Markdown 模板，包含“变量占位符”。</li>
+</ol>
+<h3 id="_3">挑战题</h3>
+<ol start="3">
+<li><strong>设计 AI Review 机器人指令</strong>：<ul>
+<li>编写一个 Prompt，输入是 <code>git diff</code>，输出是 JSON 格式的 Review 意见。</li>
+<li>要求：如果不包含单元测试，必须拒绝；如果包含 <code>print()</code> 调试语句，必须警告；如果是简单的格式变动，自动通过。</li>
+</ul>
+</li>
+<li><strong>模拟知识传递</strong>：<ul>
+<li>场景：你要休假了，需要把一段复杂的、由 AI 辅助编写的逻辑交接给同事。</li>
+<li>任务：不仅提交代码，还要提交一份由 AI 生成的 <code>CONTEXT.md</code>。</li>
+<li>操作：把相关的聊天记录丢给 AI，让它总结：“这段代码的核心逻辑是什么？有哪些潜在坑点？如果出问题了怎么回滚？”</li>
+</ul>
+</li>
+</ol>
+<details>
+<summary>点击查看练习题答案提示</summary>
+<ul>
+<li>
+<p><strong>题 3 提示</strong>：
+    Prompt 结构应包含：
+    <code>Role</code>: Code Reviewer Bot
+    <code>Input</code>: Git diff output
+    <code>Rules</code>:</p>
+<ol>
+<li>IF no tests found in diff AND file extension is .py -&gt; REJECT "No tests provided".</li>
+<li>IF line contains "print(" -&gt; WARNING "Remove debug prints".
+<code>Output</code>: {"status": "PASS/FAIL", "comments": [...]}</li>
+</ol>
+</li>
+<li>
+<p><strong>题 4 提示</strong>：
+    关键在于让 AI 进行“自我反思”。指令：“基于我们的对话历史，为接手我工作的同事写一份交接文档。重点解释为什么我们在第 3 步选择了方案 A 而不是方案 B，以及这个正则表达式的具体含义。”</p>
+</li>
+</ul>
+</details>
+<hr />
+<h2 id="gotchas">常见陷阱与错误 (Gotchas)</h2>
+<h3 id="1-constitution-overload">1. 宪法过载 (Constitution Overload)</h3>
+<ul>
+<li><strong>错误</strong>：<code>AGENTS.md</code> 写了 5000 字，包含所有细节。</li>
+<li><strong>后果</strong>：模型注意力被稀释，忽略了关键约束；Token 消耗巨大。</li>
+<li><strong>对策</strong>：保持精简。只写<strong>全局通用</strong>的红线。特定任务的规则放在 <code>prompts/</code> 模板里按需加载。</li>
+</ul>
+<h3 id="2-prompt">2. "僵尸 Prompt"</h3>
+<ul>
+<li><strong>错误</strong>：团队库里的 Prompt 是一年前针对 GPT-3.5 写的，现在用在 Claude 3.5 上效果反而不好（例如过于罗嗦）。</li>
+<li><strong>后果</strong>：效率下降，成员不再信任公共库。</li>
+<li><strong>对策</strong>：Prompt 库需要维护。每季度 Review 一次，标记 <code>Deprecated</code> 或更新。</li>
+</ul>
+<h3 id="3-ai">3. 过度依赖 AI 的“解释”</h3>
+<ul>
+<li><strong>错误</strong>：Review 代码时，只看 AI 生成的 Summary，不看代码 Diff。</li>
+<li><strong>后果</strong>：AI 可能会产生幻觉，说“我修复了安全漏洞”，实际上并没有，或者引入了新的漏洞。</li>
+<li><strong>对策</strong>：Summary 只是索引，<strong>Code Diff 才是法律</strong>。Reviewer 必须具备能够阅读 Diff 的能力，不能外包给 AI。</li>
+</ul>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter14.html" class="nav-link prev">← Chapter 14: 与 GUI 程序互动：Puppeteer / Selenium / browser-use</a><a href="chapter16.html" class="nav-link next">[Chapter 16] 运行结果可视化与报告生成：将“运行结果”转化为“人类洞察” →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

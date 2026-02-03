@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>Chapter 14: 与 GUI 程序互动：Puppeteer / Selenium / browser-use</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 01] 终端与 Unix 工作习惯：让“人类指令”天然更清晰</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 02: OpenAI Codex / Gemini CLI / Claude Code：异同、边界与选型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 03] 核心：如何写“人类指令”——把自然语言变成可执行规格</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 04: 上下文工程：让代理理解你的仓库，而不是猜</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 05: 提高可复现性——环境、依赖、数据与随机性</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 06] 计算天梯与存储：从 CPU 到多机多卡的工程现实</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 07: 脚本化：把“对话”固化成可靠命令</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 08: Makefile (或 Just/Taskfile) —— 把任务变成依赖图与默认入口</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 09: Git 与代码库卫生：让代理产物“可合并、可回滚、可审查”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 10: 提示词与项目指令管理：把“好指令”变成资产</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 11: MCP 与能力封装——把工具接进代理，把代理接进系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 12: 评测与调试：把“感觉更好”变成“指标更好”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 13: 安全、权限与成本控制——让代理可用在真实工程里</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 14: 与 GUI 程序互动：Puppeteer / Selenium / browser-use</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 15] 团队协作与知识沉淀：把个人技巧变成团队能力</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 16] 运行结果可视化与报告生成：将“运行结果”转化为“人类洞察”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter17.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 17: 代理工作流设计：从交互式到全自动的升级路径</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter18.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 18] 端到端案例：指令 → 流水线 → 报告（可复制）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="pre-CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="chapter-14-gui-puppeteer-selenium-browser-use">Chapter 14: 与 GUI 程序互动：Puppeteer / Selenium / browser-use</h1>
+<blockquote>
+<p><strong>本章目标</strong>：
+将最脆弱、最容易“并不稳（Flaky）”的 GUI 自动化脚本，转化为<strong>可监控、可审计、具有容错能力</strong>的工程资产。</p>
+<p><strong>核心理念</strong>：</p>
+<ol>
+<li><strong>脚本即黑盒</strong>：如果脚本跑挂了但没留下截图或 Trace，等于没跑。</li>
+<li><strong>指令即约束</strong>：AI 默认会写出“快乐路径（Happy Path）”的代码，你必须强制它写“防御性”代码。</li>
+<li><strong>环境即变量</strong>：GUI 渲染依赖操作系统、字体和显卡，必须容器化。</li>
+</ol>
+</blockquote>
+<hr />
+<h2 id="141-gui">14.1 决策漏斗：什么时候（不）该用 GUI 自动化</h2>
+<p>GUI 自动化是自动化的“重武器”：威力大（能模拟一切人眼所见），但后坐力也大（慢、脆、维护成本高）。</p>
+<p>在向 AI 下达指令前，请先通过以下“决策漏斗”：</p>
+<ol>
+<li><strong>第一层：是否有公开 API？</strong><ul>
+<li>让 AI 搜索官方 SDK 或 API 文档。</li>
+</ul>
+</li>
+<li><strong>第二层：是否有隐蔽 API？</strong><ul>
+<li><strong>指令技巧</strong>：让 AI 扮演“逆向工程师”。</li>
+<li><em>Prompt 示例</em>：“请分析目标网站在点击‘加载更多’时的 Network 请求。如果是 JSON 格式，请不要写 Puppeteer 脚本，直接写 Python <code>requests</code> 脚本来模拟该 API 请求。”</li>
+</ul>
+</li>
+<li><strong>第三层：必须用 GUI？</strong><ul>
+<li>场景：Canvas 绘图验证、极度复杂的 JS 加密参数（补环境成本太高）、验证视觉布局、模拟真实用户点击流（SEO/测试）。</li>
+<li><strong>结论</strong>：只有到了这一层，才启动本章的工具链。</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h2 id="142-puppeteer-playwright-selenium">14.2 传统自动化工程化：Puppeteer / Playwright / Selenium</h2>
+<p>当确定要写 GUI 脚本时，最大的痛点是 AI 写出来的代码往往是“演示级”的——在你机器上跑通一次，放到服务器上就挂。</p>
+<p>我们需要建立一套<strong>针对 AI 的“GUI 脚本编写规范（Spec）”</strong>。</p>
+<h3 id="1421-sleep-wait">14.2.1 核心指令规范：拒绝 <code>sleep</code>，拥抱 <code>wait</code></h3>
+<p>AI 很喜欢用 <code>time.sleep(5)</code> 来解决页面加载慢的问题。这是工程毒药。</p>
+<p><strong>给 AI 的强制指令（Prompt Constraint）</strong>：</p>
+<blockquote>
+<p>“在生成的代码中，<strong>严禁</strong>使用硬编码的睡眠（如 <code>sleep(5000)</code>）。
+必须使用<strong>显式等待（Explicit Waits）</strong>，等待具体的 DOM 状态或网络状态。
+例如：等待元素出现 (<code>waitForSelector</code>)、等待元素可点击、等待网络空闲 (<code>networkidle</code>)。”</p>
+</blockquote>
+<h3 id="1422-gui">14.2.2 架构图：健壮的 GUI 自动化分层</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">[</span><span class="c"> User Instruction </span><span class="k">]</span>
+<span class="c">       |</span>
+<span class="c">       v</span>
+<span class="k">[</span><span class="c"> AI Generated Script (The Controller) </span><span class="k">]</span>
+<span class="nb">+---------------------------------------------------------------+</span>
+<span class="c">| 1</span><span class="nt">.</span><span class="c"> Environment Setup (Docker/Headless/UserAgent/Viewport)     |</span>
+<span class="nb">+---------------------------------------------------------------+</span>
+<span class="c">| 2</span><span class="nt">.</span><span class="c"> Resilience Layer (Retry Decorators / Error Handling)       | </span><span class="nv">&lt;</span><span class="nb">---</span><span class="c"> 关键层</span>
+<span class="nb">+---------------------------------------------------------------+</span>
+<span class="c">| 3</span><span class="nt">.</span><span class="c"> Action Sequence (Page Object Model preferred)              |</span>
+<span class="c">|    Start </span><span class="nb">-</span><span class="nv">&gt;</span><span class="c"> Wait </span><span class="nb">-</span><span class="nv">&gt;</span><span class="c"> Check </span><span class="nb">-</span><span class="nv">&gt;</span><span class="c"> Act </span><span class="nb">-</span><span class="nv">&gt;</span><span class="c"> Verify                    |</span>
+<span class="nb">+---------------------------------------------------------------+</span>
+<span class="c">| 4</span><span class="nt">.</span><span class="c"> Artifact Generation (The &quot;Black Box&quot; Recorder)             |</span>
+<span class="c">|    Success: JSON Data</span><span class="nt">,</span><span class="c"> Final Screenshot                       |</span>
+<span class="c">|    Failure: Error Screenshot</span><span class="nt">,</span><span class="c"> HTML Dump</span><span class="nt">,</span><span class="c"> HAR Logs</span><span class="nt">,</span><span class="c"> Trace</span><span class="nt">.</span><span class="c">zip  |</span>
+<span class="nb">+---------------------------------------------------------------+</span>
+<span class="c">       |</span>
+<span class="c">       v</span>
+<span class="k">[</span><span class="c"> Browser Engine (Chromium/Firefox/WebKit) </span><span class="k">]</span>
+</code></pre></div>
+
+<h3 id="1423">14.2.3 异常处理与“死因记录”</h3>
+<p>GUI 脚本不仅要能跑，还要能“优雅地挂掉”。</p>
+<p><strong>Prompt 模板</strong>：</p>
+<blockquote>
+<p>“将所有主要操作包裹在 <code>try-catch</code> (JS) 或 <code>try-except</code> (Python) 块中。
+在 <code>catch/except</code> 块中，必须执行以下‘验尸’操作：</p>
+<ol>
+<li>截取当前屏幕，保存为 <code>artifacts/error_{timestamp}.png</code>。</li>
+<li>将当前页面的 HTML 源代码保存为 <code>artifacts/error_{timestamp}.html</code>。</li>
+<li>打印当前 URL 和最后的错误堆栈。”</li>
+</ol>
+</blockquote>
+<hr />
+<h2 id="143-browser-use-llm">14.3 新一代代理：Browser-use 与 LLM 驱动的浏览器</h2>
+<p>传统的脚本需要人定义选择器（Selector，如 <code>#btn-submit</code>）。如果网站改版，脚本就挂。
+新一代工具（如 <code>browser-use</code> 或基于 Claude Computer Use 的实现）让 LLM 直接看屏幕截图，通过坐标或视觉特征操作。</p>
+<h3 id="1431">14.3.1 视觉代理的指令哲学</h3>
+<p>对这类代理，你不再告诉它“点击 ID 为 X 的按钮”，而是告诉它“业务意图”和“边界”。</p>
+<p><strong>Good Prompt Pattern</strong>:</p>
+<ul>
+<li><strong>Goal</strong>: "登录亚马逊，找到过去一年购买的所有图书订单。"</li>
+<li><strong>Visual Cue (视觉线索)</strong>: "注意，订单列表可能在‘我的订单’或‘历史记录’里，如果看到‘验证码’，请暂停并通知我（或尝试请求音频验证码）。"</li>
+<li><strong>Safety (安全边界)</strong>: "你拥有只读权限。<strong>绝对禁止</strong>点击‘购买’、‘取消订单’或‘修改密码’。如果进入了无法确定的页面，立即停止。"</li>
+</ul>
+<h3 id="1432">14.3.2 成本控制</h3>
+<p>视觉代理每一步都涉及截图上传和多模态大模型推理，成本极高且速度慢。</p>
+<p><strong>混合策略</strong>：</p>
+<ul>
+<li><strong>Prompt 建议</strong>：“使用 <code>Playwright</code> 快速处理登录和页面跳转（传统脚本），只在遇到复杂的、非结构化的数据提取区域时，截图并调用 Vision Model 进行分析。”</li>
+</ul>
+<hr />
+<h2 id="144">14.4 证据链：如果没截图，就是没发生</h2>
+<p>在非 GUI 任务中，Log 文本通常就够了。但在 GUI 任务中，<strong>“有图有真相”是唯一的验收标准</strong>。</p>
+<p><strong>要求 AI 生成的脚本必须产出以下工件（Deliverables）</strong>：</p>
+<ol>
+<li><strong>关键帧截图 (Keyframe Screenshots)</strong>：<ul>
+<li>每个关键步骤（登录后、搜索后、填表前）都要截图。</li>
+<li>指令：<code>await page.screenshot({ path: 'step_01_login_success.png' })</code></li>
+</ul>
+</li>
+<li><strong>全尺寸长图 (Full Page Screenshot)</strong>：<ul>
+<li>用于验证整体渲染效果。</li>
+<li>指令：<code>fullPage: true</code></li>
+</ul>
+</li>
+<li><strong>Trace 文件 (Playwright 特有)</strong>：<ul>
+<li>这是 GUI 调试的神器，它记录了脚本运行过程中的每一帧快照、网络请求和控制台日志。你可以像看电影一样回放脚本执行过程。</li>
+<li><strong>Prompt</strong>：“配置 context，开启 <code>tracing: { screenshots: true, snapshots: true }</code>，并在脚本结束时保存 <code>trace.zip</code>。”</li>
+</ul>
+</li>
+<li><strong>HAR 文件 (HTTP Archive)</strong>：<ul>
+<li>记录所有网络请求。用于证明“是后端 API 500 了，不是我前端脚本写错了”。</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h2 id="145-docker-bug">14.5 环境隔离与 Docker：消灭“由于分辨率不同导致的 Bug”</h2>
+<p>GUI 脚本对环境极度敏感。Mac 上的字体渲染和 Linux 不同，可能导致换行，进而导致 OCR 失败或点击错位。</p>
+<p><strong>工程化铁律</strong>：永远在 Docker 中运行 GUI 脚本。</p>
+<p><strong>给 AI 的 Dockerfile 指令</strong>：</p>
+<blockquote>
+<p>“请为这个 Puppeteer/Playwright 项目生成一个 <code>Dockerfile</code>。
+要求：</p>
+<ol>
+<li>基于官方推荐镜像（如 <code>mcr.microsoft.com/playwright:v1.x-focal</code>）。</li>
+<li>安装中文字体（如 <code>fonts-noto-cjk</code>），防止中文显示为乱码方块。</li>
+<li>设置时区为 <code>Asia/Shanghai</code>。</li>
+<li>默认使用无头模式 (<code>headless</code>) 运行。”</li>
+</ol>
+</blockquote>
+<hr />
+<h2 id="146">14.6 常用工具与库推荐</h2>
+<p>| 场景 | 推荐工具 | AI 指令关键词 |</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">场景</th>
+<th style="text-align: left;">推荐工具</th>
+<th style="text-align: left;">AI 指令关键词</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>通用自动化</strong></td>
+<td style="text-align: left;"><strong>Playwright</strong> (Python/Node)</td>
+<td style="text-align: left;">"使用 Playwright，因为它比 Puppeteer 更快且自带 trace 功能。"</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>爬虫/反爬对抗</strong></td>
+<td style="text-align: left;"><strong>Puppeteer + Stealth Plugin</strong></td>
+<td style="text-align: left;">"使用 <code>puppeteer-extra-plugin-stealth</code> 来隐藏自动化特征。"</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>老旧系统/Java栈</strong></td>
+<td style="text-align: left;"><strong>Selenium</strong></td>
+<td style="text-align: left;">"使用 Selenium 4，显式等待。"</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>视觉验证/探索</strong></td>
+<td style="text-align: left;"><strong>Browser-use / MCP Browser</strong></td>
+<td style="text-align: left;">"使用 Vision Model 驱动，每一步基于截图决策。"</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>视频录制</strong></td>
+<td style="text-align: left;"><strong>ffmpeg</strong></td>
+<td style="text-align: left;">"将截图序列合成为 MP4 视频。"</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="147">14.7 本章小结</h2>
+<ol>
+<li><strong>防御性编程</strong>：不要假设网页会按预期加载。为每一个点击、输入、跳转加上显式等待和重试机制。</li>
+<li><strong>证据至上</strong>：交付物不仅仅是脚本，还包括脚本运行产生的截图、录屏、HAR 包和 Trace 文件。</li>
+<li><strong>容器化</strong>：为了字体、视口和渲染的一致性，请把浏览器关进 Docker 里。</li>
+<li><strong>混合智能</strong>：用传统脚本处理固定的路劲（快、省钱），用 AI 视觉模型处理动态的、未知的 UI（慢、贵、强）。</li>
+</ol>
+<hr />
+<h2 id="148">14.8 练习题</h2>
+<h3 id="_1">基础题</h3>
+<p><strong>练习 1：Playwright 基础截图与 Trace</strong>
+请编写一条 Prompt，要求 AI 生成一个 Python Playwright 脚本。</p>
+<ul>
+<li><strong>目标</strong>：访问 <code>example.com</code>。</li>
+<li><strong>要求</strong>：开启 Tracing，截图，保存 Trace 压缩包。</li>
+<li><em>Hint：强调上下文管理器的使用 (<code>with sync_playwright() as p:</code>)。</em></li>
+</ul>
+<details>
+<summary>点击查看参考 Prompt</summary>
+<p>"请写一个 Python 脚本，使用 <code>playwright</code> (sync API)。
+任务：</p>
+<ol>
+<li>启动 Chromium 浏览器（headless模式）。</li>
+<li>创建 context 时，<strong>开启 tracing</strong> (<code>screenshots=True, snapshots=True</code>)。</li>
+<li>访问 <code>https://example.com</code>，等待页面加载完成 (<code>domcontentloaded</code>)。</li>
+<li>截取当前页面保存为 <code>artifacts/example.png</code>。</li>
+<li>关闭 context 前，停止 tracing 并保存为 <code>artifacts/trace.zip</code>。</li>
+<li>代码要简洁，使用 <code>with</code> 语句管理资源。"</li>
+</ol>
+</details>
+<p><strong>练习 2：处理懒加载 (Infinite Scroll)</strong>
+很多网页需要滚动到底部才会加载新内容。请写 Prompt 让 AI 生成处理这种逻辑的 JS 代码。</p>
+<ul>
+<li><em>Hint：需要循环 <code>window.scrollTo</code> 并检查高度变化。</em></li>
+</ul>
+<details>
+<summary>点击查看参考 Prompt</summary>
+<p>"我需要一个 Puppeteer (Node.js) 函数 <code>autoScroll(page)</code>。
+逻辑：</p>
+<ol>
+<li>每隔 100ms 滚动页面到底部。</li>
+<li>记录上一次的 <code>document.body.scrollHeight</code>。</li>
+<li>如果滚动后高度没有变化，且持续了 2 秒（说明到底了），则停止滚动。</li>
+<li>函数返回 <code>Promise</code>，在滚动完成后 resolve。
+请确保不要无限死循环，设置一个最大重试次数或超时时间。"</li>
+</ol>
+</details>
+<p><strong>练习 3：模拟移动端设备</strong>
+你需要测试网站在 iPhone 14 上的表现。写指令让 AI 配置浏览器环境。</p>
+<ul>
+<li><em>Hint：涉及 UserAgent, Viewport, PixelRatio。</em></li>
+</ul>
+<details>
+<summary>点击查看参考 Prompt</summary>
+<p>"使用 Playwright (Python)，配置 iPhone 13 Pro 的设备仿真环境。
+不要手动设置 UserAgent，请直接使用 <code>playwright.devices['iPhone 13 Pro']</code> 的预设配置来初始化 browser context。
+访问 <code>whatismyviewport.com</code> 并截图保存为 <code>mobile_view.png</code> 以验证配置生效。"</p>
+</details>
+<h3 id="_2">挑战题</h3>
+<p><strong>练习 4：绕过 Cloudflare/反爬检测（理论）</strong>
+写一条指令，询问 AI 如何增强 Puppeteer 脚本的隐蔽性。</p>
+<ul>
+<li><em>Hint：不要直接要求破解，而是要求“模拟真实用户行为”和“移除自动化特征”。</em></li>
+</ul>
+<details>
+<summary>点击查看参考 Prompt</summary>
+<p>"我的 Puppeteer 脚本在访问某网站时被识别为机器人。请帮我重构初始化部分：</p>
+<ol>
+<li>使用 <code>puppeteer-extra</code> 和 <code>puppeteer-extra-plugin-stealth</code> 插件。</li>
+<li>随机化 User-Agent。</li>
+<li>增加一个辅助函数 <code>humanLikeMouseMove(page)</code>，不要直接瞬移鼠标，而是生成一条带随机抖动和变速的贝塞尔曲线轨迹移动到目标元素。</li>
+<li>在点击前加入 500ms-2000ms 的随机延迟。"</li>
+</ol>
+</details>
+<p><strong>练习 5：Browser-use 的安全沙箱</strong>
+你正在部署一个基于 LLM 的浏览器代理，允许它帮你在 SaaS 后台操作。请写一段 System Prompt，定义它的<strong>行动禁区</strong>。</p>
+<details>
+<summary>点击查看参考 Prompt</summary>
+<p>"你是一个SaaS后台操作助手。你拥有 GUI 操作权限。
+<strong>安全协议（最高优先级）</strong>：</p>
+<ol>
+<li><strong>只读原则</strong>：除非用户明确指令包含'创建'、'修改'或'删除'，否则严禁点击任何 Save, Delete, Remove, Update 按钮。</li>
+<li><strong>PII 保护</strong>：如果你看到包含用户手机号、身份证号的表格，严禁对其截图并输出到日志中，必须进行马赛克处理或跳过。</li>
+<li><strong>确认机制</strong>：在执行任何不可逆操作（如删除数据）前，必须先生成一个弹窗截图，并停止执行，等待用户输入'CONFIRM'指令。</li>
+<li><strong>范围限制</strong>：严禁点击导航栏中的'Billing'（计费）和'Settings'（设置）模块。"</li>
+</ol>
+</details>
+<p><strong>练习 6：CI/CD 中的视频报告集成</strong>
+写一个 Makefile 片段，用于在 CI 环境跑完 GUI 测试后，自动收集证据并生成 HTML 报告。</p>
+<ul>
+<li><em>Hint：结合 Playwright 的 reporter 功能。</em></li>
+</ul>
+<details>
+<summary>点击查看参考 Prompt</summary>
+<p>"请写一个 <code>Makefile</code> 的 <code>test-ui</code> 目标。
+步骤：</p>
+<ol>
+<li>确保 <code>playwright</code> 依赖已安装。</li>
+<li>运行 <code>pytest</code>，参数包括：
+   - <code>--headless</code>
+   - <code>--video=on</code> (保留视频)
+   - <code>--screenshot=only-on-failure</code>
+   - <code>--html=reports/report.html</code> (生成 HTML 报告)</li>
+<li>无论测试成功还是失败（忽略 exit code），都要把 <code>test-results/</code> 文件夹和 <code>reports/</code> 文件夹打包成 <code>artifacts.tar.gz</code>，方便 CI 归档。"</li>
+</ol>
+</details>
+<hr />
+<h2 id="149-gotchas">14.9 常见陷阱与错误 (Gotchas)</h2>
+<p>| 现象 | 原因 | 调试/解决方案 |</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">现象</th>
+<th style="text-align: left;">原因</th>
+<th style="text-align: left;">调试/解决方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Docker 中崩溃 (Crash)</strong></td>
+<td style="text-align: left;">默认 <code>/dev/shm</code> (共享内存) 太小，Chrome 极其消耗内存。</td>
+<td style="text-align: left;">启动 Docker 时必须加 <code>--shm-size=1gb</code> 或 <code>--shm-size=2gb</code>。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>截图中文变方块</strong></td>
+<td style="text-align: left;">容器内缺少中文字体文件。</td>
+<td style="text-align: left;">Dockerfile 中安装 <code>fonts-noto-cjk</code> 或 <code>ttf-wqy-zenhei</code>。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>元素不可点击 (Intercepted)</strong></td>
+<td style="text-align: left;">元素被 Cookie 弹窗、通知横幅遮挡。</td>
+<td style="text-align: left;">指令中增加“先检测并关闭遮挡层”的逻辑；或使用 JS 强制点击 <code>page.evaluate("el.click()")</code>。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>SPA 页面空白</strong></td>
+<td style="text-align: left;">页面骨架屏已加载，但数据还没回来就截图了。</td>
+<td style="text-align: left;">不要只等待 Network Idle，要显式等待<strong>业务元素</strong>（如列表项、特定文本）出现。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>选择器失效</strong></td>
+<td style="text-align: left;">网站使用了 Styled Components 或动态类名 (如 <code>class="css-1a2b3c"</code>)。</td>
+<td style="text-align: left;"><strong>不要用 CSS 类名定位</strong>。改用文本定位 (<code>text="Submit"</code>) 或 ARIA 角色定位 (<code>role="button"</code>), 这样更稳健。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>本地能跑，CI 挂</strong></td>
+<td style="text-align: left;">CI 机器性能差，超时时间不够。</td>
+<td style="text-align: left;">全局增加 Timeout 设置（如从 30s 增加到 60s）；使用 Docker 确保环境一致。</td>
+</tr>
+</tbody>
+</table>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter13.html" class="nav-link prev">← Chapter 13: 安全、权限与成本控制——让代理可用在真实工程里</a><a href="chapter15.html" class="nav-link next">[Chapter 15] 团队协作与知识沉淀：把个人技巧变成团队能力 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

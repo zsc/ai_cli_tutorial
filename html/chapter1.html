@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>[Chapter 01] 终端与 Unix 工作习惯：让“人类指令”天然更清晰</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 01] 终端与 Unix 工作习惯：让“人类指令”天然更清晰</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 02: OpenAI Codex / Gemini CLI / Claude Code：异同、边界与选型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 03] 核心：如何写“人类指令”——把自然语言变成可执行规格</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 04: 上下文工程：让代理理解你的仓库，而不是猜</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 05: 提高可复现性——环境、依赖、数据与随机性</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 06] 计算天梯与存储：从 CPU 到多机多卡的工程现实</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 07: 脚本化：把“对话”固化成可靠命令</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 08: Makefile (或 Just/Taskfile) —— 把任务变成依赖图与默认入口</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 09: Git 与代码库卫生：让代理产物“可合并、可回滚、可审查”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 10: 提示词与项目指令管理：把“好指令”变成资产</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 11: MCP 与能力封装——把工具接进代理，把代理接进系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 12: 评测与调试：把“感觉更好”变成“指标更好”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 13: 安全、权限与成本控制——让代理可用在真实工程里</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 14: 与 GUI 程序互动：Puppeteer / Selenium / browser-use</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 15] 团队协作与知识沉淀：把个人技巧变成团队能力</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 16] 运行结果可视化与报告生成：将“运行结果”转化为“人类洞察”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter17.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 17: 代理工作流设计：从交互式到全自动的升级路径</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter18.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 18] 端到端案例：指令 → 流水线 → 报告（可复制）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="pre-CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="chapter-01-unix">[Chapter 01] 终端与 Unix 工作习惯：让“人类指令”天然更清晰</h1>
+<h2 id="1-ai">1. 开篇段落：你和 AI 共享的“物理世界”</h2>
+<p>在开始学习如何写复杂的 Prompt 之前，我们必须先审视 AI Agent（智能体）工作的“物理环境”——终端（Terminal）。</p>
+<p>许多工程师误以为使用 OpenAI Codex、Claude Code 或 Gemini CLI 只是单纯的“自然语言对话”。这是一个巨大的误区。<strong>Agent 的执行力上限，取决于你为其提供的命令行环境的清晰度（Clarity）与可观测性（Observability）。</strong></p>
+<p>如果你的工作流习惯是乱丢文件、依赖鼠标点击、忽略 Exit Code、日志满天飞且没有时间戳，那么 Agent 也会在这个混乱的数字环境中迷失，产生“幻觉”或执行灾难性的 <code>rm -rf</code>。</p>
+<p><strong>本章目标</strong>：
+我们将重构你的 Unix 命令行习惯，建立一套<strong>高信噪比、文本驱动、可组合、可审计</strong>的工作流。这不仅是为了让你成为更快的工程师，更是为了<strong>把你的终端变成一个 AI 能够理解、操作并验证的标准化接口</strong>。</p>
+<hr />
+<h2 id="2-unix-agent-chain-of-thought">2. Unix 哲学：Agent 的思维链（Chain of Thought）原型</h2>
+<p>Unix 哲学诞生于 50 年前，但它似乎是为今天的 LLM（大语言模型）量身定制的。核心理念：“做一件事，把它做好”以及“文本流即通用接口”。</p>
+<h3 id="21-pipes">2.1 管道（Pipes）：从“意识流”到“数据流”</h3>
+<p>当你要求 Agent 完成复杂任务时，实际上是在要求它构建一条<strong>管道（Pipeline）</strong>。人类习惯跳跃式思维，但机器执行需要线性逻辑。</p>
+<ul>
+<li><strong>人类模糊指令</strong>：“帮我看看日志里有啥错，统计一下。”</li>
+<li><strong>Unix/Agent 拆解逻辑</strong>：<code>Cat</code> (读源) -&gt; <code>Grep</code> (过滤) -&gt; <code>Awk</code> (提取字段) -&gt; <code>Sort</code> (排序) -&gt; <code>Uniq</code> (计数)。</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>+-----------------------+       +-------------------------+       +------------------------+
+|   Input Source        |       |   Transformation Layer  |       |   Output / Verification|
+| (Log files, API JSON) |  ==&gt;  | (grep, sed, jq, awk)    |  ==&gt;  | (Count, File, Alert)   |
++-----------------------+       |    The Agent&#39;s Toolbelt |       +------------------------+
+      (STDIN)                            (PIPES | )                       (STDOUT)
+</code></pre></div>
+
+<p><strong>关键习惯</strong>：</p>
+<ul>
+<li><strong>优先使用标准流</strong>：尽量让你的脚本从 <code>stdin</code> 读，向 <code>stdout</code> 写。这样 Agent 可以轻松地把你的脚本串联在它生成的命令中。</li>
+<li><strong>避免交互式确认</strong>：Agent 最怕遇到 <code>Are you sure? [y/N]</code> 这种阻塞式交互。养成使用 <code>-y</code> 或 <code>--no-interactive</code> 参数的习惯。</li>
+</ul>
+<h3 id="22-text-is-the-interface">2.2 文本即接口 (Text is the Interface)</h3>
+<p>Agent 即使有视觉能力（Multimodal），处理纯文本的准确率和速度也远高于图像。你的工具链输出必须对机器友好。</p>
+<ul>
+<li><strong>反模式</strong>：<ul>
+<li>动态进度条（<code>\r</code> 刷新导致日志文件全是乱码）。</li>
+<li>过多的 ASCII Art 装饰。</li>
+<li>依赖颜色的输出（ANSI Color Code 会干扰某些 Tokenizer）。</li>
+</ul>
+</li>
+<li><strong>最佳实践</strong>：<ul>
+<li><strong>结构化文本</strong>：TSV, CSV, JSONL (JSON Lines)。</li>
+<li><strong>Headless 模式</strong>：所有 GUI 工具（如 Chrome, Blender）都应寻找其 Headless/CLI 替代品（如 Puppeteer, Blender Python API）。</li>
+</ul>
+</li>
+</ul>
+<p><strong>Rule of Thumb</strong>:</p>
+<blockquote>
+<p>如果一个命令的输出无法直接被 <code>jq</code> (解析 JSON) 或 <code>awk</code> (解析列) 处理，它就是一个“不透明”的命令，Agent 很难基于其结果进行自我修正。</p>
+</blockquote>
+<hr />
+<h2 id="3-shell">3. Shell 交互效率：上下文的高效注入</h2>
+<p>Shell (Bash/Zsh/Fish) 不仅仅是启动器，它是你和 Agent 共享的<strong>上下文窗口（Context Window）</strong>。</p>
+<h3 id="31-prompt">3.1 Prompt (提示符) 的信息密度</h3>
+<p>当 Agent 读取你的终端快照或 Session 记录时，Prompt 是它定位状态的“灯塔”。推荐使用 <code>Starship.rs</code> 或高度定制的 Zsh Theme。</p>
+<p>一个优秀的 Prompt 应包含：</p>
+<ol>
+<li><strong>路径</strong>：<code>~/proj/backend/src</code> (我在哪？)</li>
+<li><strong>Git 状态</strong>：<code>main*</code> (分支是什么？代码脏了吗？如果脏了，Agent 可能会拒绝覆盖文件)</li>
+<li><strong>上一条命令的耗时</strong>：<code>took 42s</code> (性能是否异常？)</li>
+<li><strong>上一条 Exit Code</strong>：<code>✖ 127</code> (红色的叉或错误码。这是 Agent 判断是否需要“重试”的唯一依据)</li>
+</ol>
+<h3 id="32-history">3.2 History (历史记录)：外挂记忆体</h3>
+<p>不要让经验只存在于脑子里。配置无限的 Shell History，并配合 <code>fzf</code> (Fuzzy Finder)。</p>
+<ul>
+<li>
+<p><strong>配置策略</strong>：</p>
+<ul>
+<li><code>HISTSIZE=10000000</code> (几乎无限)</li>
+<li><code>HISTCONTROL=ignoredups</code> (去重)</li>
+<li><strong>关键</strong>：启用时间戳记录。</li>
+</ul>
+</li>
+<li>
+<p><strong>对 Agent 的价值</strong>：</p>
+<ul>
+<li>你可以对 Agent 说：“搜索我历史记录里上个月关于 <code>ffmpeg</code> 压缩视频的命令，复用它。”</li>
+<li>你可以用 <code>history | grep "docker run" &gt; context.txt</code> 快速生成一份“以前是怎么跑通的”参考文档喂给 Agent。</li>
+</ul>
+</li>
+</ul>
+<h3 id="33-alias-vs-script">3.3 Alias vs Script：何时固化？</h3>
+<ul>
+<li><strong>Alias (别名)</strong>：适合人类偷懒，如 <code>gco</code> = <code>git checkout</code>。<strong>不要给 Agent 用 Alias</strong>，Agent 可能不懂你的缩写，导致幻觉。</li>
+<li><strong>Function/Script</strong>：当你发现自己在对 Agent 重复说同一段逻辑时（例如“先编译，再跑测试，再把错误日志过滤出来”），请把它写成脚本 <code>scripts/test_cycle.sh</code>。<ul>
+<li><strong>原则</strong>：将复杂的上下文固化为简单的命令，降低 Agent 的推理成本。</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="4-tmux">4. 终端复用 (Tmux)：保持“工作台”的整洁</h2>
+<p>在使用 Agent 时，单窗口是绝对不够的。你需要同时扮演“产品经理”（下指令）、“QA”（看日志）、“架构师”（看代码）。Tmux 是必不可少的工具。</p>
+<h3 id="41-ai">4.1 推荐的“AI 协作三分布局”</h3>
+<div class="codehilite"><pre><span></span><code>+---------------------------------------------------------------+
+|  Session: project-alpha  (Window 1: Debugging)                |
++---------------------------------------+-----------------------+
+|                                       |                       |
+|   Pane 1: Editor (Vim / Helix)        |   Pane 2: Agent CLI   |
+|   (你的主要操作区，展示代码全貌)      |   (Claude/Gemini)     |
+|                                       |   &quot;Refactor func A&quot;   |
+
+|                                       |   &quot;Refactor func A&quot;   |
+|                                       |                       |
+
++---------------------------------------+-----------------------+
+|                                       |                       |
+|   Pane 3: Observability               |   Pane 4: Scratchpad  |
+|   (tail -f error.log | jq)            |   (临时笔记/草稿)     |
+
+|   (tail -f error.log | jq)            |   (临时笔记/草稿)     |
+|                                       |                       |
+
++---------------------------------------+-----------------------+
+</code></pre></div>
+
+<ul>
+<li><strong>Pane 2 (Agent)</strong>：是唯一允许 LLM 输入输出的地方。</li>
+<li><strong>Pane 3 (Logs)</strong>：用于实时验证 Agent 的行为。<strong>Agent 往往看不见实时滚动的日志</strong>，你需要盯着这里，一旦发现报错，立刻 Copy 进 Pane 2 反馈给它。</li>
+</ul>
+<h3 id="42-resurrect">4.2 会话持久化 (Resurrect)</h3>
+<p>AI 任务（如跑大规模重构、训练模型）往往耗时较长。</p>
+<ul>
+<li><strong>问题</strong>：SSH 断线，所有上下文丢失，Agent 的“思考过程”被打断。</li>
+<li><strong>解法</strong>：使用 <code>tmux</code> + <code>tmux-resurrect</code> 插件。</li>
+<li><strong>Agent 友好性</strong>：你可以放心地让 Agent 跑一个长脚本，detach 离开，过两小时回来 attach，现场依旧。</li>
+</ul>
+<hr />
+<h2 id="5-vimneovim">5. 编辑器与文本处理 (Vim/Neovim)：结构化编辑</h2>
+<p>掌握 Vim 不仅仅是为了装酷，而是因为 <strong>Vim 语言是描述文本操作的最精确语言</strong>。<code>sed</code> 和 <code>awk</code> 本质上就是命令行版的 Vim。</p>
+<h3 id="51-vim-agent">5.1 用 Vim 语言指挥 Agent</h3>
+<p>与其说自然语言，不如用 Vim 术语：</p>
+<ul>
+<li><strong>模糊</strong>：“把括号里的内容删掉。”</li>
+<li><strong>精确</strong>：“执行 <code>di(</code> (delete inside parentheses)。”</li>
+<li><strong>模糊</strong>：“把文件里所有的 foo 换成 bar，但别改注释里的。”</li>
+<li><strong>精确</strong>：“用 regex 替换，注意 pattern 边界。”</li>
+</ul>
+<h3 id="52-ripgrep-rg">5.2 Ripgrep (rg)：代码库的搜索引擎</h3>
+<p><code>grep</code> 已经老了，<code>ripgrep</code> (rg) 才是现代标准。</p>
+<ul>
+<li><strong>给 Agent 的指令</strong>：不要让 Agent “读一下所有文件找定义”，那会爆 Token 上限。</li>
+<li><strong>正确做法</strong>：让 Agent 构造一个 <code>rg</code> 命令，只提取关键行。<ul>
+<li><code>rg -C 5 "def connect_db" src/</code> (查找定义并显示前后 5 行上下文)。</li>
+<li><strong>上下文工程</strong>：这是节省 Token、提高 Agent 准确率的最重要技巧之一。</li>
+</ul>
+</li>
+</ul>
+<h3 id="53-sedawk">5.3 批量流式编辑 (Sed/Awk)</h3>
+<p>Agent 非常擅长写 <code>sed</code> 脚本。</p>
+<ul>
+<li><strong>场景</strong>：你需要修改 50 个配置文件中的端口号。</li>
+<li><strong>人</strong>：一个个打开改？太慢。</li>
+<li><strong>Agent</strong>：“写一个 <code>find</code> 命令找到所有 .conf 文件，然后用 <code>xargs</code> 和 <code>sed -i</code> 将端口 8080 替换为 9090。”</li>
+<li><strong>前提</strong>：你得懂 <code>sed</code> 的基本语法，才能验收 Agent 写出来的命令是否会误伤其他数字。</li>
+</ul>
+<hr />
+<h2 id="6">6. 剪贴板、截图与录屏：高信噪比上下文</h2>
+<p>在 CLI 和 GUI（浏览器/Slack/设计稿）之间传输信息时，<strong>信噪比（Signal-to-Noise Ratio）</strong>至关重要。</p>
+<h3 id="61-pbcopywl-copy">6.1 命令行剪贴板 (pbcopy/wl-copy)</h3>
+<p>杜绝用鼠标选中终端文本（容易包含行号、多余空格、截断的长行）。</p>
+<ul>
+<li><strong>macOS</strong>: <code>pbcopy</code> / <code>pbpaste</code></li>
+<li><strong>Linux</strong>: <code>xclip -selection c</code> 或 <code>wl-copy</code></li>
+</ul>
+<p><strong>常用组合拳</strong>：</p>
+<ol>
+<li><strong>代码投喂</strong>：<code>cat src/main.py | pbcopy</code> -&gt; 粘贴给 Agent。</li>
+<li><strong>错误投喂</strong>：<code>./build.sh 2&gt;&amp;1 | tee build.log | pbcopy</code> -&gt; “Agent，这是报错信息，修一下。”</li>
+<li><strong>提取方案</strong>：Agent 给出的 JSON 配置 -&gt; <code>pbpaste &gt; config.json</code>。</li>
+</ol>
+<h3 id="62-ocr">6.2 截图与 OCR</h3>
+<p>有时候错误发生在 GUI 程序里（如网页渲染错位）。</p>
+<ul>
+<li><strong>工具</strong>：macOS 的 <code>screencapture -i</code>。</li>
+<li><strong>Claude/Gemini 视觉能力</strong>：直接把截图喂给它们。</li>
+<li><strong>注意</strong>：截图要包含<strong>只有机器能读懂的信息</strong>（如开启 Chrome DevTools 显示 DOM 结构，或者在图中标注红色框）。单纯的情绪化截图（“看，又崩了”）没有价值。</li>
+</ul>
+<h3 id="63-asciinema">6.3 终端录屏 (Asciinema)</h3>
+<p>当 Agent 编写了一个交互式 TUI 程序，或者 Bug 只有在特定按键序列下复现时：</p>
+<ul>
+<li><strong>工具</strong>：<code>asciinema</code>。它录制的不是视频，而是文本流的时间序列。</li>
+<li><strong>价值</strong>：生成的文件极小，可复制文本。虽然目前的 LLM 很难直接读 asciinema 文件，但你可以将其转为文本日志喂给 Agent，保留了时序信息。</li>
+</ul>
+<hr />
+<h2 id="7">7. 日志与可观测性：为“事后诸葛亮”留证据</h2>
+<p>Agent 最大的问题是不可预测性。当 Agent 搞砸了（例如误删了文件），你需要<strong>证据链</strong>来回滚或复盘。</p>
+<h3 id="71-stdout-vs-stderr">7.1 标准流分离 (Stdout vs Stderr)</h3>
+<ul>
+<li><strong>Stdout (1)</strong>：程序的正常产出（数据、结果）。</li>
+<li><strong>Stderr (2)</strong>：日志、调试信息、报错。</li>
+<li><strong>习惯</strong>：永远不要把日志打印到 stdout。<ul>
+<li><code>print("Processing...")</code> -&gt; 错。干扰管道。</li>
+<li><code>sys.stderr.write("Processing...")</code> -&gt; 对。</li>
+</ul>
+</li>
+</ul>
+<h3 id="72-tee">7.2 Tee：双路输出</h3>
+<p>在调试 Agent 脚本时，既想看屏幕，又想存文件。</p>
+<ul>
+<li><code>./agent_script.sh | tee -a run_history.log</code></li>
+<li><strong>技巧</strong>：养成给每个重要操作都加 <code>tee</code> 的习惯。当 Agent 问你“刚才发生了什么”时，你直接把 <code>run_history.log</code> 丢给它。</li>
+</ul>
+<h3 id="73-json-logs">7.3 结构化日志 (JSON Logs)</h3>
+<p>尽量让你的脚本输出 JSON 格式日志。</p>
+<ul>
+<li>人类：<code>[INFO] User logged in</code></li>
+<li>机器：<code>{"level": "INFO", "event": "user_login", "timestamp": 1678900000}</code></li>
+<li><strong>优势</strong>：Agent 可以用 <code>jq</code> 极快地分析几万行 JSON 日志，找出 pattern，而处理纯文本日志则容易被格式干扰。</li>
+</ul>
+<hr />
+<h2 id="8">8. 本章小结</h2>
+<ol>
+<li><strong>文本即真理</strong>：CLI 是 Agent 最自然的生存环境。确保输入输出都是清晰的、无格式干扰的文本流。</li>
+<li><strong>管道思维</strong>：学会用 <code>|</code> 串联小工具，这是 Agent 进行复杂任务规划的基础逻辑。</li>
+<li><strong>环境隔离</strong>：用 Tmux 管理上下文，物理上隔离“指令区”、“执行区”和“观测区”。</li>
+<li><strong>历史可追溯</strong>：配置好 Shell History 和日志（tee），每一条指令都应成为可检索的资产。</li>
+<li><strong>Vim 是协议</strong>：用 Vim 的逻辑描述文本操作，比自然语言更精准。</li>
+<li><strong>证据链</strong>：区分 stdout/stderr，使用结构化日志，让错误可被 Agent 自动分析。</li>
+</ol>
+<hr />
+<h2 id="9">9. 练习题</h2>
+<p>请在你的终端中尝试以下练习。答案已折叠，建议先尝试。</p>
+<h3 id="_1">基础题 (熟悉材料)</h3>
+<details>
+<summary><strong>Q1: 管道与剪贴板</strong></summary>
+<p><strong>题目</strong>: 即使没有 GUI，如何快速将当前目录下所有 <code>*.py</code> 文件的文件名列表复制到系统剪贴板？
+<br>
+<strong>Hint</strong>: <code>ls</code> 或 <code>find</code>，加上本章提到的剪贴板工具。
+<br><br>
+<strong>Answer</strong>:
+macOS: <code>ls *.py | pbcopy</code>
+Linux: <code>ls *.py | wl-copy</code>
+这比用鼠标选中复制要精确得多，没有多余的空格。</p>
+</details>
+<details>
+<summary><strong>Q2: 捕捉稍纵即逝的错误码</strong></summary>
+<p><strong>题目</strong>: 运行一个不存在的命令 <code>foobar</code>，然后立即查看它的退出码。为什么这对 Agent 很重要？
+<br>
+<strong>Hint</strong>: 特殊变量 <code>?</code>。
+<br><br>
+<strong>Answer</strong>:
+运行 <code>foobar</code>，然后运行 <code>echo $?</code>。输出应为 <code>127</code> (Command not found)。
+Agent 无法像人类一样“看到”报错文字，Exit Code 是它判断流程控制（if/else）的唯一硬指标。</p>
+</details>
+<details>
+<summary><strong>Q3: 区分数据与日志</strong></summary>
+<p><strong>题目</strong>: 编写一个简单的 Python 脚本，向 stdout 打印 "Data"，向 stderr 打印 "Log"。然后尝试用管道重定向，只把 "Data" 保存到文件，"Log" 显示在屏幕上。
+<br>
+<strong>Hint</strong>: <code>1&gt;</code> (stdout) 和 <code>2&gt;</code> (stderr)。
+<br><br>
+<strong>Answer</strong>:
+Python:</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Data&quot;</span><span class="p">)</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;Log</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Shell: <code>python script.py &gt; data.txt</code>
+结果：屏幕显示 "Log"，<code>data.txt</code> 内容为 "Data"。这是最健康的 Agent 工具链行为。</p>
+</details>
+<h3 id="_2">挑战题 (开放性思考)</h3>
+<details>
+<summary><strong>Q4: 历史记录语义搜索</strong></summary>
+<p><strong>题目</strong>: 你只记得上周运行了一个很复杂的 <code>docker run</code> 命令，涉及端口映射，但不记得具体端口了。除了按 <code>Up</code> 键 500 次，如何利用 grep 找到它并把这个命令本身复制到剪贴板？
+<br>
+<strong>Hint</strong>: <code>history</code> 命令也是文本流。
+<br><br>
+<strong>Answer</strong>:
+<code>history | grep "docker run" | grep " -p " | tail -n 1 | pbcopy</code>
+(注意：具体的 awk/cut 处理可能需要根据你的 history 格式微调，去掉行号)。</p>
+</details>
+<details>
+<summary><strong>Q5: "Vim 风格"的 Prompt 工程</strong></summary>
+<p><strong>题目</strong>: 你有一份脏数据 <code>data.txt</code>，里面所有的 "ERROR" 后面都跟了一个多余的空格（例如 "ERROR : Code"）。请尝试写一句 Prompt，要求 AI 生成一个 <code>sed</code> 命令来修复它。要求：Prompt 中必须包含 Regex 描述。
+<br>
+<strong>Hint</strong>: 不要只说“删除空格”，要描述模式。
+<br><br>
+<strong>Answer</strong>:
+Bad Prompt: "Fix the spaces after ERROR."
+Good Prompt: "Generate a sed command to substitute the regex pattern <code>ERROR\s+:</code> with <code>ERROR:</code> globally in data.txt. Use <code>-i</code> for in-place editing."</p>
+</details>
+<details>
+<summary><strong>Q6: 上下文窗口优化</strong></summary>
+<p><strong>题目</strong>: 你有一个 5000 行的代码文件 <code>BigLogic.java</code>，你只想让 Agent 优化其中的 <code>processData</code> 函数（约 50 行）。如何使用命令行工具只提取这部分上下文喂给 Agent，而不是把整个文件贴进去浪费 Token？
+<br>
+<strong>Hint</strong>: <code>sed</code> 行号范围，或者复杂的 <code>grep</code>/<code>awk</code>。
+<br><br>
+<strong>Answer</strong>:
+方法 1 (已知行号): <code>sed -n '100,150p' BigLogic.java | pbcopy</code>
+方法 2 (智能提取): 如果你安装了 <code>ctags</code> 或类似工具更好，或者使用 <code>sed -n '/void processData/,/^  }/p' BigLogic.java | pbcopy</code> (利用正则匹配函数头尾，虽然脆弱但常用)。</p>
+</details>
+<hr />
+<h2 id="10-gotchas">10. 常见陷阱与错误 (Gotchas)</h2>
+<h3 id="101-rm">10.1 这里的 <code>rm</code> 没有回收站</h3>
+<ul>
+<li><strong>错误</strong>：习惯性地让 Agent 运行清理命令，Agent 给出了 <code>rm -rf $VAR/\*</code>。如果 <code>$VAR</code> 为空，这等同于 <code>rm -rf /*</code>。</li>
+<li><strong>调试/预防</strong>：<ul>
+<li><strong>Rule</strong>: "See it before you delete it."</li>
+<li>要求 Agent 先生成 <code>echo rm ...</code> 或 <code>ls ...</code> 让你确认。</li>
+<li>使用 <code>trash-cli</code> 替代 <code>rm</code>，给 Agent 一个“后悔药”。</li>
+</ul>
+</li>
+</ul>
+<h3 id="102-buffering">10.2 隐藏的 Buffering（缓冲区）阻塞管道</h3>
+<ul>
+<li><strong>错误</strong>：你用管道串联工具：<code>python long_task.py | grep "Error"</code>。脚本跑了很久屏幕都没反应。</li>
+<li><strong>原因</strong>：Unix 管道默认有 4KB 缓冲区。Python 检测到输出不是 TTY 时会缓存输出。</li>
+<li><strong>调试</strong>：<ul>
+<li>告诉 Agent 使用“无缓冲模式”。</li>
+<li>Python: <code>python -u ...</code></li>
+<li>Grep: <code>grep --line-buffered ...</code></li>
+</ul>
+</li>
+</ul>
+<h3 id="103">10.3 环境变量的“幽灵”</h3>
+<ul>
+<li><strong>错误</strong>：你在当前的 Shell 里 <code>export API_KEY=xyz</code>，然后新开了一个 Tmux pane 跑 Agent，Agent 报错说 Key 找不到。</li>
+<li><strong>原因</strong>：Tmux 新 pane 是一个新的进程，不继承父进程之后设置的变量。</li>
+<li><strong>调试</strong>：<ul>
+<li>使用 <code>.env</code> 文件（Agent 能读文件）。</li>
+<li>或者显式传递：<code>API_KEY=xyz ./script.sh</code>。</li>
+</ul>
+</li>
+</ul>
+<h3 id="104-crlf-vs-lf">10.4 换行符的诅咒 (CRLF vs LF)</h3>
+<ul>
+<li><strong>错误</strong>：Agent 生成了一个 Shell 脚本，你保存后运行报错 <code>command not found</code> (通常是解释器路径后的 <code>\r</code> 导致的)。</li>
+<li><strong>原因</strong>：如果你在 Windows 上复制，或者 Agent 输出了 Windows 风格换行符。</li>
+<li><strong>调试</strong>：<ul>
+<li>安装 <code>dos2unix</code>。</li>
+<li>Vim 中 <code>:set ff=unix</code>。</li>
+<li><strong>Gotcha</strong>: 任何时候 Agent 给你的脚本跑不通，先怀疑换行符。</li>
+</ul>
+</li>
+</ul>
+<h3 id="105-ansi">10.5 ANSI 颜色代码污染</h3>
+<ul>
+<li><strong>错误</strong>：你把带有颜色的 <code>git diff</code> 输出重定向到文件喂给 Agent，Agent 表示看不懂或产生乱码幻觉。</li>
+<li><strong>原因</strong>：文件里充满了 <code>^[[31m</code> 这种控制字符。</li>
+<li><strong>调试</strong>：<ul>
+<li>使用 <code>git diff --no-color</code>。</li>
+<li>大多数 CLI 工具都有 <code>--no-color</code> 或检测到非 TTY 时自动关闭颜色。确保这一点。</li>
+</ul>
+</li>
+</ul>
+            </article>
+            
+            <nav class="page-nav"><a href="index.html" class="nav-link prev">← 高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</a><a href="chapter2.html" class="nav-link next">Chapter 02: OpenAI Codex / Gemini CLI / Claude Code：异同、边界与选型 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

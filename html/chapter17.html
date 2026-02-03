@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>Chapter 17: 代理工作流设计：从交互式到全自动的升级路径</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 01] 终端与 Unix 工作习惯：让“人类指令”天然更清晰</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 02: OpenAI Codex / Gemini CLI / Claude Code：异同、边界与选型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 03] 核心：如何写“人类指令”——把自然语言变成可执行规格</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 04: 上下文工程：让代理理解你的仓库，而不是猜</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 05: 提高可复现性——环境、依赖、数据与随机性</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 06] 计算天梯与存储：从 CPU 到多机多卡的工程现实</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 07: 脚本化：把“对话”固化成可靠命令</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 08: Makefile (或 Just/Taskfile) —— 把任务变成依赖图与默认入口</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 09: Git 与代码库卫生：让代理产物“可合并、可回滚、可审查”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 10: 提示词与项目指令管理：把“好指令”变成资产</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 11: MCP 与能力封装——把工具接进代理，把代理接进系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 12: 评测与调试：把“感觉更好”变成“指标更好”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 13: 安全、权限与成本控制——让代理可用在真实工程里</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 14: 与 GUI 程序互动：Puppeteer / Selenium / browser-use</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 15] 团队协作与知识沉淀：把个人技巧变成团队能力</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 16] 运行结果可视化与报告生成：将“运行结果”转化为“人类洞察”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter17.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 17: 代理工作流设计：从交互式到全自动的升级路径</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter18.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 18] 端到端案例：指令 → 流水线 → 报告（可复制）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="pre-CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="chapter-17">Chapter 17: 代理工作流设计：从交互式到全自动的升级路径</h1>
+<blockquote>
+<p><strong>本章摘要</strong>：
+只有当我们将 AI 从“聊天伴侣”升级为“系统组件”时，它的工程价值才能最大化。本章不讨论单一的 Prompt 技巧，而是讨论<strong>架构设计</strong>——如何用 Shell 脚本、Makefile 和 Git 钩子将多次 LLM 调用编排成一个有向无环图（DAG）。</p>
+<p>我们将详细拆解三种核心工作流模式，重点解决<strong>状态如何在不同代理间传递</strong>、<strong>如何防止自动化导致的代码库腐化</strong>、以及<strong>如何设计“人机交互接口”</strong>。</p>
+<p><strong>核心主张</strong>：</p>
+<ol>
+<li><strong>上下文即状态</strong>：用文件（Files）而不是聊天记录（Chat History）来传递状态。</li>
+<li><strong>流程即代码</strong>：工作流本身应该被脚本化（Scripted），而不是每次靠脑子记。</li>
+<li><strong>信任但验证</strong>：自动化程度越高，验收测试（Acceptance Test）必须越严格。</li>
+</ol>
+</blockquote>
+<hr />
+<h2 id="171">17.1 演进的三个阶段：工作流分级模型</h2>
+<p>在工程实践中，我们不应一刀切，而应根据任务的<strong>不确定性（Entropy）</strong>和<strong>破坏性（Risk）</strong>来选择模式。</p>
+<h3 id="1-l1-the-interactive-co-pilot">1. 交互式模式 (L1: The Interactive Co-pilot)</h3>
+<blockquote>
+<p><strong>适用场景</strong>：需求模糊的探索、复杂的架构决策、涉及多文件耦合的重构。</p>
+</blockquote>
+<p>这是最基础的模式，也是大多数人的起点。但在工程化视角下，我们需要优化的是<strong>“上下文的各种切面”</strong>。</p>
+<ul>
+<li>
+<p><strong>工作流拓扑</strong>：螺旋式上升。
+    <code>Human (Intent) -&gt; Agent (Query) -&gt; Agent (Code) -&gt; Human (Review &amp; Tweak) -&gt; Human (New Intent)</code></p>
+</li>
+<li>
+<p><strong>关键优化点</strong>：</p>
+<ul>
+<li><strong>Session Reset</strong>：不要在一个 Session 里聊超过 3 个话题。一旦达成某个小目标（如“解析器写好了”），立刻 <code>git commit</code>，然后开启新的 CLI Session，只把必要的新上下文喂进去。</li>
+<li><strong>Read-Eval-Print Loop (REPL)</strong>：在终端中，利用 <code>tmux</code> 分屏，左边跑 Agent，右边跑代码验证。<strong>不要让 Agent 猜结果，把右边的报错复制给它。</strong></li>
+</ul>
+</li>
+</ul>
+<h3 id="2-l2-human-in-the-loop">2. 半自动/人机协同模式 (L2: Human-in-the-Loop)</h3>
+<blockquote>
+<p><strong>适用场景</strong>：明确的原子任务（Feature 开发、Bug 修复、单元测试）。</p>
+</blockquote>
+<p>这是<strong>效能最高的甜蜜点</strong>。AI 负责执行，人负责验收。关键在于定义清晰的<strong>交接协议（Handover Protocol）</strong>。</p>
+<ul>
+<li>
+<p><strong>工作流拓扑</strong>：</p>
+<ol>
+<li><strong>Human</strong>: 定义 Spec（如在代码里写好空的函数签名和 Docstring，或者写好一个失败的 Test Case）。</li>
+<li><strong>Agent</strong>: 读取 Spec，生成实现代码，尝试运行测试。</li>
+<li><strong>Gatekeeper</strong>: 自动化检查（Lint/Test）。</li>
+<li><strong>Human</strong>: <code>git diff</code> 审查。</li>
+<li><strong>Action</strong>: Merge 或 Reject。</li>
+</ol>
+</li>
+<li>
+<p><strong>工程实现</strong>：
+    利用 Makefile 串联：</p>
+</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 伪指令流程</span>
+make<span class="w"> </span>spec-check<span class="w">  </span><span class="c1"># 确认人写的 Spec 没问题</span>
+make<span class="w"> </span>ai-impl<span class="w">     </span><span class="c1"># 调用 Agent 填充代码</span>
+make<span class="w"> </span><span class="nb">test</span><span class="w">        </span><span class="c1"># 自动验证</span>
+make<span class="w"> </span>review<span class="w">      </span><span class="c1"># 弹出 diff 工具供人验收</span>
+</code></pre></div>
+
+<h3 id="3-l3-fully-autonomous-pipeline">3. 全自动模式 (L3: Fully Autonomous Pipeline)</h3>
+<blockquote>
+<p><strong>适用场景</strong>：低熵值、高重复性任务（文档生成、i18n 翻译、遗留代码加注释、日志清洗）。</p>
+</blockquote>
+<p>这是最危险也是最诱人的模式。它的核心不在于让 AI 做什么，而在于<strong>限制 AI 不能做什么</strong>。</p>
+<ul>
+<li>
+<p><strong>工作流拓扑</strong>：触发器驱动。
+    <code>Event (Git Push/Cron) -&gt; Agent Script -&gt; Sandbox Execution -&gt; Automated Verification -&gt; PR/Report</code></p>
+</li>
+<li>
+<p><strong>安全网（Safety Net）</strong>：</p>
+<ul>
+<li><strong>沙盒隔离</strong>：Docker 容器运行，限制网络访问。</li>
+<li><strong>静态分析门禁</strong>：AST 解析检查（例如：禁止修改 <code>import</code> 路径，禁止删除现有函数）。</li>
+<li><strong>预算熔断</strong>：设置 Token 和时间的硬性上限。</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="172">17.2 护栏设计：设计“请示机制”与“阻断器”</h2>
+<p>在自动化流中，Agent 容易产生“幻觉自信”。我们需要构建一套机制，强制 Agent 在关键时刻“停下来”。</p>
+<h3 id="a-risk-triggers">A. 风险触发器 (Risk Triggers)</h3>
+<p>在 Prompt 的 System Message 中，必须包含一份<strong>“停火协议”</strong>。当检测到以下意图时，Agent 输出必须转为 <code>REQUEST_APPROVAL</code> 状态：</p>
+<ol>
+<li><strong>文件系统高危操作</strong>：<ul>
+<li>使用通配符删除：<code>rm -rf *.js</code></li>
+<li>覆盖非空的关键配置文件：<code>.env</code>, <code>nginx.conf</code></li>
+<li>修改项目根目录结构。</li>
+</ul>
+</li>
+<li><strong>外部副作用</strong>：<ul>
+<li>任何非 <code>localhost</code> 的网络请求（除非在白名单内）。</li>
+<li>安装新的系统级包（apt/brew）。</li>
+</ul>
+</li>
+<li><strong>依赖蔓延</strong>：<ul>
+<li>引入新的 Python/Node 库（体积/许可证风险）。</li>
+</ul>
+</li>
+<li><strong>破坏性重构</strong>：<ul>
+<li>修改了超过 5 个文件，且涉及公共接口签名。</li>
+</ul>
+</li>
+</ol>
+<h3 id="b-dry-run">B. "Dry-Run" 强制协议</h3>
+<p><strong>Rule of Thumb</strong>：对于所有写操作，先输出“计划”，人确认后再“执行”。</p>
+<p>在脚本化实现中，可以这样设计交互：</p>
+<div class="codehilite"><pre><span></span><code>[Agent Output]: 
+PLAN: 
+
+  1. Modify `src/utils.py` (Add robust retry logic)
+  2. Create `tests/test_retry.py`
+RISK: Low.
+COMMANDS: [Waiting for approval]
+
+[System Prompt]: 
+用户按 &#39;y&#39; 批准执行，按 &#39;n&#39; 拒绝，输入文本则作为修改建议。
+</code></pre></div>
+
+<h3 id="c-the-circuit-breaker">C. 阻断器实现 (The Circuit Breaker)</h3>
+<p>如果在自动化循环中（例如自动修复 Bug），出现以下情况，脚本必须立即 <code>kill</code> 任务并报错：</p>
+<ul>
+<li><strong>震荡（Oscillation）</strong>：连续 3 次修改同一个文件的同一行代码。</li>
+<li><strong>恶化（Regression）</strong>：修复一个测试的同时，导致另外 3 个原本通过的测试失败。</li>
+<li><strong>退化（Degeneration）</strong>：代码行数爆炸性增长（可能是复读机 bug）。</li>
+</ul>
+<hr />
+<h2 id="173">17.3 提效设计：自动化放行标准</h2>
+<p>我们不能事事都审核，否则就变成了“更慢的打字员”。以下情况应授权 Agent <strong>“先斩后奏”</strong>。</p>
+<h3 id="auto-approve-allowlist">自动放行白名单 (Auto-Approve Allowlist)</h3>
+<ol>
+<li><strong>纯增量（Add-Only）</strong>：<ul>
+<li>新增 <code>*.test.py</code> 文件（不影响主逻辑）。</li>
+<li>新增 <code>docs/*.md</code> 文件。</li>
+</ul>
+</li>
+<li><strong>纯修饰（Cosmetic）</strong>：<ul>
+<li>符合 Linter 规则的代码格式化。</li>
+<li>为现有函数添加 Type Hints（类型标注）。</li>
+<li>添加 Docstrings/注释。</li>
+</ul>
+</li>
+<li><strong>幂等操作</strong>：<ul>
+<li>创建目录。</li>
+<li>下载标准数据集。</li>
+</ul>
+</li>
+</ol>
+<h3 id="_1">验证闭环：以测试为核心</h3>
+<p>在“默认继续”的流程中，<strong>测试结果即最高指令</strong>。</p>
+<ul>
+<li><strong>Pass</strong> -&gt; 自动 <code>git commit -am "chore: auto-fix by agent"</code></li>
+<li><strong>Fail</strong> -&gt; 回滚（<code>git checkout .</code>） -&gt; 记录失败日志 -&gt; 通知人类介入。</li>
+</ul>
+<hr />
+<h2 id="174-multi-agent-patterns">17.4 多代理架构模式 (Multi-Agent Patterns)</h2>
+<p>单一 LLM 的上下文窗口是有限的，且容易顾此失彼。通过架构设计，将大任务拆解为小任务，是提升复杂工程成功率的关键。</p>
+<h3 id="a-the-assembly-line">模式 A：流水线模式 (The Assembly Line)</h3>
+<p>适用于：标准化的生产任务（如写一个完整的 CRUD 模块）。</p>
+<ol>
+<li><strong>Spec Agent (Architect)</strong><ul>
+<li><strong>Input</strong>: 模糊的一句话需求。</li>
+<li><strong>Output</strong>: <code>spec.md</code> (包含 API 定义、数据结构、验收标准)。</li>
+</ul>
+</li>
+<li><strong>Code Agent (Developer)</strong><ul>
+<li><strong>Input</strong>: <code>spec.md</code> + 现有代码库结构。</li>
+<li><strong>Output</strong>: 源代码文件。</li>
+</ul>
+</li>
+<li><strong>Test Agent (QA)</strong><ul>
+<li><strong>Input</strong>: <code>spec.md</code> + 源代码。</li>
+<li><strong>Output</strong>: 测试脚本。</li>
+</ul>
+</li>
+</ol>
+<p><strong>关键点</strong>：每个 Agent 只能看到它的上游产物。<strong>不要把所有 Agent 拉到一个群聊里</strong>，信息噪声会毁了一切。</p>
+<h3 id="b-map-reduce">模式 B：分治模式 (Map-Reduce)</h3>
+<p>适用于：全库级别的大规模迁移（如 Python 2 -&gt; 3, jQuery -&gt; React）。</p>
+<ol>
+<li><strong>Controller (Master)</strong><ul>
+<li>扫描代码库，生成文件列表。</li>
+<li>为每个文件启动一个独立的 Agent 实例（并行或串行）。</li>
+</ul>
+</li>
+<li><strong>Worker Agents (Slaves)</strong><ul>
+<li><strong>Context</strong>: 仅包含当前处理的单文件 + 全局的一份 <code>MIGRATION_GUIDE.md</code>。</li>
+<li><strong>Action</strong>: 输出 Diff。</li>
+</ul>
+</li>
+<li><strong>Integrator (Reducer)</strong><ul>
+<li>应用所有 Diff。</li>
+<li>运行全量测试。</li>
+<li>如果测试失败，定位到具体哪个 Worker 的产物有问题，单独重试。</li>
+</ul>
+</li>
+</ol>
+<h3 id="c-adversarial-critique">模式 C：对抗模式 (Adversarial Critique)</h3>
+<p>适用于：高安全性/高鲁棒性要求的代码。</p>
+<ol>
+<li><strong>Generator Agent</strong>: 写代码。</li>
+<li><strong>Critic Agent</strong>: <strong>扮演黑客或挑剔的 Reviewer</strong>。<ul>
+<li>Prompt: "寻找这段代码中的安全漏洞、边界条件 bug 或性能瓶颈。不要写代码，只写攻击向量。"</li>
+</ul>
+</li>
+<li><strong>Refiner Agent</strong>: 结合 Generator 的代码和 Critic 的意见，输出最终版本。</li>
+</ol>
+<hr />
+<h2 id="175">17.5 状态管理：文件即状态</h2>
+<p>在设计工作流时，最常见的错误是把状态留在内存里（LLM 的对话历史）。<strong>正确的做法是将状态持久化到磁盘</strong>。</p>
+<h3 id="1">1. 状态文件清单</h3>
+<p>工作流运行过程中应生成以下文件：</p>
+<ul>
+<li><code>.agent/plan.json</code>: 当前任务的拆解步骤及完成状态。</li>
+<li><code>.agent/memory.md</code>: 重要的决策记录（为什么选了 A 库而不是 B 库）。</li>
+<li><code>.agent/errors.log</code>: 遇到的报错及尝试过的无效修复（防止重蹈覆辙）。</li>
+</ul>
+<h3 id="2">2. 上下文传递协议</h3>
+<p>当 Agent A 呼叫 Agent B 时，不传递对话记录，而是传递<strong>压缩后的摘要</strong>。</p>
+<ul>
+<li><strong>Bad</strong>: 转发 50 轮对话历史。</li>
+<li><strong>Good</strong>: 传递 <code>summary.md</code> + <code>current_file_content</code> + <code>lint_error_log</code>.</li>
+</ul>
+<hr />
+<h2 id="176-bug-hunter">17.6 案例研究：构建一个 "Bug Hunter" 工作流</h2>
+<p>让我们把上述概念组合成一个端到端的实战工作流。</p>
+<p><strong>目标</strong>：自动修复 CI 里的 Python 报错。</p>
+<p><strong>Workflow Definition (Pseudo-script)</strong>:</p>
+<ol>
+<li><strong>Capture</strong>: 脚本抓取 CI 的失败日志（<code>stderr</code>），提取最后的 Python Traceback。</li>
+<li><strong>Analyze (Agent 1)</strong>:<ul>
+<li>Input: Traceback + 相关源码片段。</li>
+<li>Prompt: "分析原因，并给出一个重现该错误的最小脚本 <code>reproduce_issue.py</code>。"</li>
+<li>Output: <code>reproduce_issue.py</code>。</li>
+</ul>
+</li>
+<li><strong>Verify (System)</strong>:<ul>
+<li>运行 <code>python reproduce_issue.py</code>。</li>
+<li>如果<strong>不报错</strong> -&gt; 任务终止，通知人类“无法复现”。</li>
+<li>如果<strong>报错</strong> -&gt; 进入下一步。</li>
+</ul>
+</li>
+<li><strong>Fix (Agent 2)</strong>:<ul>
+<li>Input: 源码 + <code>reproduce_issue.py</code> + 报错信息。</li>
+<li>Constraint: "修改源码，直到 <code>reproduce_issue.py</code> 运行通过。不要修改复现脚本。"</li>
+<li>Loop: (Max 3 retries) -&gt; Generate Diff -&gt; Apply -&gt; Run Repro Script.</li>
+</ul>
+</li>
+<li><strong>Regress (System)</strong>:<ul>
+<li>运行项目原有的 <code>make test</code>。</li>
+<li>防止修复引入新 Bug。</li>
+</ul>
+</li>
+<li><strong>Report</strong>:<ul>
+<li>生成 Markdown 报告：包含报错分析、复现方法、Diff、验证结果。</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h2 id="177">17.7 本章小结</h2>
+<ol>
+<li><strong>架构思维</strong>：不要只当 Prompt 工程师，要当 AI 工作流架构师。</li>
+<li><strong>分层处理</strong>：L1 探索，L2 落地，L3 杂活。不同层级对应不同的风控策略。</li>
+<li><strong>停火协议</strong>：明确定义 Agent 必须“举手提问”的红线。</li>
+<li><strong>文件即真理</strong>：用文件传递状态，用 Git 管理版本，用测试作为最终裁判。</li>
+</ol>
+<hr />
+<h2 id="178">17.8 练习题</h2>
+<h3 id="_2">基础题</h3>
+<ol>
+<li><strong>模式选择</strong>：你需要将一个 Angular 项目迁移到 React，涉及 50 个组件。你会选择哪种多代理模式？（A: 流水线, B: Map-Reduce, C: 对抗）为什么？</li>
+<li><strong>触发器</strong>：设计 3 个正则表达式，用于在脚本中扫描 Agent 的输出。如果匹配，则强制暂停并等待人工确认。</li>
+<li><strong>状态</strong>：在“流水线模式”中，为什么不直接把 Architect Agent 的对话历史喂给 Coder Agent？请列举两个弊端。</li>
+</ol>
+<h3 id="_3">挑战题</h3>
+<ol start="4">
+<li><strong>工作流脚本</strong>：编写一个伪代码（或 Shell 脚本），实现一个“自动写文档”的工作流。<ul>
+<li>输入：一个 Python 文件路径。</li>
+<li>步骤：检查是否有 Docstring -&gt; 如果没有，调用 Agent 生成 -&gt; 写入文件 -&gt; 运行 <code>pydoc</code> 检查格式是否合法。</li>
+<li>要求：包含错误重试机制。</li>
+</ul>
+</li>
+<li><strong>死锁设计</strong>：在全自动修复 Loop 中，如果 Agent 陷入了 A -&gt; B -&gt; A 的修改死循环（反复改回去），你的脚本如何检测并打破这个循环？</li>
+<li><strong>安全架构</strong>：你正在构建一个能执行 Shell 命令的 Agent。除了 Docker，你还可以利用哪些 Linux 原生机制（如用户权限、文件系统挂载）来限制它的破坏半径？</li>
+</ol>
+<details>
+<summary>点击查看练习题提示</summary>
+<ol>
+<li><strong>模式选择</strong>：<strong>B: Map-Reduce</strong>。组件迁移通常是高度并行的，每个组件相对独立，适合分发给多个 Worker 并行处理，最后汇总。</li>
+<li><strong>触发器</strong>：<ul>
+<li><code>rm\s+-[rRf]</code> (删除目录)</li>
+<li><code>pip\s+install</code> (安装依赖)</li>
+<li><code>DROP\s+TABLE</code> (删库)</li>
+</ul>
+</li>
+<li><strong>状态弊端</strong>：<ul>
+<li><strong>上下文污染</strong>：Coder 不需要知道 Architect 的思考过程，只需要结论。历史对话包含大量试错和噪音。</li>
+<li><strong>Token 成本与限制</strong>：多余的历史会挤占 Coder 写代码的上下文窗口。</li>
+</ul>
+</li>
+<li><strong>自动文档脚本思路</strong>：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="o">{</span><span class="m">1</span>..3<span class="o">}</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">   </span><span class="nv">DOC</span><span class="o">=</span><span class="k">$(</span>call<span class="se">\_</span>agent<span class="se">\_</span>to<span class="se">\_</span>gen<span class="se">\_</span>doc<span class="w"> </span><span class="nv">$FILE</span><span class="k">)</span>
+<span class="w">   </span>insert_doc<span class="w"> </span><span class="nv">$FILE</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$DOC</span><span class="s2">&quot;</span>
+<span class="w">   </span><span class="k">if</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pydoc<span class="w"> </span><span class="nv">$FILE</span><span class="w"> </span>&gt;<span class="w"> </span>/dev/null<span class="p">;</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="k">break</span><span class="p">;</span><span class="w"> </span><span class="k">fi</span>
+<span class="w">   </span>revert_changes<span class="w"> </span><span class="nv">$FILE</span>
+<span class="w">   </span><span class="c1"># 将错误信息喂给下一次循环</span>
+<span class="k">done</span>
+</code></pre></div>
+
+<ol start="5">
+<li><strong>死锁检测</strong>：计算文件的 Hash。记录最近 5 次修改后的文件 Hash。如果 <code>Hash(Current) == Hash(T-2)</code>，说明改回去了。策略：停止修复，请求人工介入。</li>
+<li><strong>安全架构</strong>：<ul>
+<li>创建一个低权限用户 <code>agent_user</code>。</li>
+<li>使用 <code>chroot</code> 限制文件系统视野。</li>
+<li>使用 <code>read-only</code> bind mount 挂载关键目录。</li>
+<li>使用 <code>timeout</code> 命令限制执行时长。</li>
+</ul>
+</li>
+</ol>
+</details>
+<hr />
+<h2 id="179-gotchas">17.9 常见陷阱与错误 (Gotchas)</h2>
+<h3 id="1_1">1. 串联放大的“电话传音”效应</h3>
+<ul>
+<li><strong>现象</strong>：Agent A 的输出有一点小偏差，Agent B 基于偏差产生了误解，Agent C 直接造出了不可用的东西。</li>
+<li><strong>Gotcha</strong>：不要假设上游 Agent 的输出是完美的。</li>
+<li><strong>Fix</strong>：在 Agent A 和 B 之间加入<strong>结构化验证层</strong>（Lint/Schema Check）。如果 A 的产出不合格，直接让 A 重做，不要传递给 B。</li>
+</ul>
+<h3 id="2_1">2. 忽视了“清理战场”</h3>
+<ul>
+<li><strong>现象</strong>：工作流跑了一半报错退出，留下了 <code>.tmp_code_v1.py</code>, <code>__pycache__</code>, <code>analysis.json</code> 等垃圾文件。</li>
+<li><strong>Gotcha</strong>：弄脏了工作目录，甚至误提交到 Git。</li>
+<li><strong>Fix</strong>：使用 <code>trap</code> 命令（Linux/macOS）在脚本退出时（无论成功失败）执行 <code>cleanup</code> 函数。</li>
+</ul>
+<h3 id="3">3. 过度设计的“全自动”</h3>
+<ul>
+<li><strong>现象</strong>：花费 10 小时写一个全自动脚本，为了解决一个只需要 1 小时手动 + AI 辅助就能完成的任务。</li>
+<li><strong>Gotcha</strong>：<strong>XKCD 自动化悖论</strong>。</li>
+<li><strong>Fix</strong>：先用交互式（L1）跑通一次，如果任务只发生一两次，别写脚本。只有当任务要重复 10 次以上，才考虑升级到 L2/L3。</li>
+</ul>
+<h3 id="4-black-box-agent">4. 缺乏可观测性 (Black Box Agent)</h3>
+<ul>
+<li><strong>现象</strong>：Agent 脚本跑了 20 分钟，只有光标在闪，不知道卡在哪一步。</li>
+<li><strong>Fix</strong>：让脚本实时输出 <code>[STEP 1/5] Analyzing...</code>，并且把 LLM 的原始 Token 流式输出（Streaming）到日志文件中（<code>tail -f agent.log</code>），以便人类随时能够看到它是不是在“胡言乱语”。</li>
+</ul>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter16.html" class="nav-link prev">← [Chapter 16] 运行结果可视化与报告生成：将“运行结果”转化为“人类洞察”</a><a href="chapter18.html" class="nav-link next">[Chapter 18] 端到端案例：指令 → 流水线 → 报告（可复制） →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

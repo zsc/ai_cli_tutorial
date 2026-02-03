@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>Chapter 09: Git 与代码库卫生：让代理产物“可合并、可回滚、可审查”</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 01] 终端与 Unix 工作习惯：让“人类指令”天然更清晰</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 02: OpenAI Codex / Gemini CLI / Claude Code：异同、边界与选型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 03] 核心：如何写“人类指令”——把自然语言变成可执行规格</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 04: 上下文工程：让代理理解你的仓库，而不是猜</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 05: 提高可复现性——环境、依赖、数据与随机性</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 06] 计算天梯与存储：从 CPU 到多机多卡的工程现实</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 07: 脚本化：把“对话”固化成可靠命令</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 08: Makefile (或 Just/Taskfile) —— 把任务变成依赖图与默认入口</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 09: Git 与代码库卫生：让代理产物“可合并、可回滚、可审查”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 10: 提示词与项目指令管理：把“好指令”变成资产</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 11: MCP 与能力封装——把工具接进代理，把代理接进系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 12: 评测与调试：把“感觉更好”变成“指标更好”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 13: 安全、权限与成本控制——让代理可用在真实工程里</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 14: 与 GUI 程序互动：Puppeteer / Selenium / browser-use</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 15] 团队协作与知识沉淀：把个人技巧变成团队能力</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 16] 运行结果可视化与报告生成：将“运行结果”转化为“人类洞察”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter17.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 17: 代理工作流设计：从交互式到全自动的升级路径</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter18.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 18] 端到端案例：指令 → 流水线 → 报告（可复制）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="pre-CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="chapter-09-git">Chapter 09: Git 与代码库卫生：让代理产物“可合并、可回滚、可审查”</h1>
+<blockquote>
+<p><strong>本章目标</strong>：</p>
+<ol>
+<li><strong>建立“AI 隔离区”</strong>：掌握分支策略，防止 AI 的实验性代码污染主干。</li>
+<li><strong>强制原子化提交</strong>：学会指挥 AI 将复杂任务拆解为单一逻辑的 commit，拒绝“大杂烩”式变更。</li>
+<li><strong>以 Patch 为契约</strong>：摒弃“复制粘贴代码块”的低效模式，转向基于 Diff/Patch 的精准交付。</li>
+<li><strong>自动化作为护栏</strong>：利用 Pre-commit 和 CI 门禁，将代码风格和基础错误拦截在 Git 历史之外。</li>
+<li><strong>生成式 PR</strong>：利用 AI 的总结能力，自动产出包含风险评估与验证证据的高质量 PR 文档。</li>
+</ol>
+</blockquote>
+<p>在 AI 辅助编程中，效率的提升往往伴随着<strong>代码熵（Code Entropy）</strong>的急剧增加。AI 像一个精力过剩但缺乏纪律的实习生：它能在一分钟内写出 500 行代码，但也可能混入错误的缩进、未使用的导入、甚至悄悄删掉你的关键注释。</p>
+<p>如果不建立严格的 <strong>Git 卫生（Git Hygiene）</strong> 标准，你的项目将迅速变成一座由“Update code”、“Fix bug”和不可读代码堆砌的垃圾山。本章将教你如何用 Git 的刚性规则来驯服 AI 的发散性创造力。</p>
+<hr />
+<h2 id="91-ai">9.1 分支策略：AI 的“沙盒”与“隔离区”</h2>
+<p>永远不要让 AI 直接在 <code>main</code> 或 <code>develop</code> 分支上工作。AI 的修改具有实验性，经常需要多次尝试才能收敛到正确结果。</p>
+<h3 id="911-disposable-feature-branches">9.1.1 临时特性分支 (Disposable Feature Branches)</h3>
+<p>为每个 AI 会话（Session）创建一个独立分支。一旦任务完成并合并（Squash Merge），该分支即被废弃。</p>
+<ul>
+<li><strong>命名规范</strong>：<code>ai/&lt;date&gt;-&lt;topic&gt;</code> (例如: <code>ai/20240520-refactor-auth</code>)</li>
+<li><strong>生命周期</strong>：<ol>
+<li><code>git checkout -b ai/xxx</code></li>
+<li>AI 进行多次尝试（允许产生脏提交）</li>
+<li>人类验收</li>
+<li><code>git checkout main &amp;&amp; git merge --squash ai/xxx</code></li>
+<li><code>git branch -D ai/xxx</code></li>
+</ol>
+</li>
+</ul>
+<h3 id="912-ascii">9.1.2 保护主干的 ASCII 工作流</h3>
+<div class="codehilite"><pre><span></span><code>[Main Branch] ---------------------------------------------&gt; (Clean History)
+                      \                               /
+                       \ (Checkout)                  / (Squash Merge)
+                        \                           /
+[AI Sandbox Branch]      +--&gt; [Commit: Try fix] --+
+(ai/feat-login)          |                        |
+                         +--&gt; [Commit: Fix typo] -+
+                         |                        |
+                         +--&gt; [Commit: Revert..] -+
+                                (Messy History)
+</code></pre></div>
+
+<p><strong>关键规则</strong>：AI 分支上的 Git 历史是“草稿纸”，主干上的 Git 历史是“出版物”。</p>
+<hr />
+<h2 id="92-atomic-commits-ai">9.2 原子化提交 (Atomic Commits)：不仅是给人看，更是给 AI 设路标</h2>
+<p>AI 模型（特别是长上下文模型）倾向于在一个回答中解决所有问题：既修了 Bug，又顺手改了格式，还升级了依赖。这种“大爆炸（Big Bang）”式提交是工程噩梦，因为你无法回滚其中某一项而不影响其他。</p>
+<h3 id="921">9.2.1 强制拆解指令</h3>
+<p>你必须充当“项目经理”，强制 AI 分步交付。</p>
+<ul>
+<li><strong>错误指令</strong>：“重构数据库连接，并顺便把所有日志改成 JSON 格式，还要修一下 README 的错别字。”</li>
+<li><strong>正确指令序列</strong>：<ol>
+<li>“<strong>任务 1</strong>：仅修复 README 的错别字。提交。”</li>
+<li>“<strong>任务 2</strong>：仅将日志格式改为 JSON。不要动数据库代码。运行测试，通过后提交。”</li>
+<li>“<strong>任务 3</strong>：现在开始重构数据库连接。提交。”</li>
+</ol>
+</li>
+</ul>
+<h3 id="922-conventional-commits">9.2.2 提交信息规范 (Conventional Commits)</h3>
+<p>AI 默认的 commit message 通常很烂（如 <code>Updated file</code>）。强制要求其遵循 <a href="https://www.conventionalcommits.org/">Conventional Commits</a> 规范。</p>
+<p><strong>通用 Prompt 模板</strong>：</p>
+<blockquote>
+<p>"每次你生成 git commit 命令时，必须遵循 <code>type(scope): subject</code> 格式。
+Type 只能选：<code>feat</code>, <code>fix</code>, <code>docs</code>, <code>style</code>, <code>refactor</code>, <code>test</code>, <code>chore</code>。
+Subject 必须简短、使用祈使语气（例如 'add' 而不是 'added'）。
+示例：<code>git commit -m 'fix(auth): handle jwt token expiration'</code>"</p>
+</blockquote>
+<hr />
+<h2 id="93-diffpatch">9.3 交付标准：Diff/Patch 优于自然语言</h2>
+<p>当 AI 说：“我已经把函数 A 改好了，代码如下……” 并贴出一个代码块时，这通常是灾难的开始。复制粘贴容易搞丢缩进，且难以察觉 AI 是否悄悄修改了上下文中的其他行。</p>
+<h3 id="931-patch-ai">9.3.1 为什么 Patch 是 AI 的原生语言</h3>
+<p><strong>Patch（补丁）</strong> 包含坐标信息（文件名、行号、上下文）。它是唯一能精确描述“变更”的格式。</p>
+<ul>
+<li><strong>人类阅读</strong>：<code>git diff</code> 格式直观地显示了删除（红）和新增（绿）。</li>
+<li><strong>机器执行</strong>：<code>git apply</code> 只有在上下文匹配时才会成功，这天然防止了 AI 在错误的位置修改代码（幻觉防护）。</li>
+</ul>
+<h3 id="932-patch">9.3.2 标准化 Patch 工作流</h3>
+<p><strong>指令技巧 (Rule of Thumb)</strong>：</p>
+<blockquote>
+<p>“不要给我全文件代码。请针对本次修改生成一个标准的 Unified Diff。如果修改涉及多个文件，请合并在一个代码块中。我会使用 <code>git apply</code> 来应用它。”</p>
+</blockquote>
+<p><strong>ASCII 交互图示</strong>：</p>
+<div class="codehilite"><pre><span></span><code>      [Human/Agent Prompt]
+               | &quot;Give me a patch&quot;
+               v
+      [AI Output: patch.diff]
+      |--- a/src/main.py
+      |+++ b/src/main.py
+      |@@ -10,4 +10,5 @@
+      | def hello():
+      |-    print(&quot;old&quot;)
+      |+    print(&quot;new&quot;)
+               |
+    +----------+----------+
+    |                     |
+[Sanity Check]       [Dry Run]
+(人类肉眼扫视)        git apply --check patch.diff
+    |                     |
+    |      (No Errors?) --+
+
+    |      (No Errors?) --+
+    |                     |
+
+    v                     v
+[Apply] &lt;------------- git apply patch.diff
+    |
+git commit
+</code></pre></div>
+
+<hr />
+<h2 id="94-ai">9.4 代码风格与自动化门禁：别和 AI 吵架</h2>
+<p>不要浪费宝贵的 Context Window（上下文窗口）去教导 AI “请在运算符周围加空格”或“import 排序”。这是 <strong>Linter</strong> 的工作。</p>
+<h3 id="941-token-linter-vs-llm">9.4.1 token 经济学：Linter vs. LLM</h3>
+<ul>
+<li><strong>Prettier/Black/ESLint</strong>：运行成本几乎为 0，确定性 100%。</li>
+<li><strong>GPT-4/Claude</strong>：运行成本高，确定性 &lt; 100%。</li>
+</ul>
+<p><strong>策略</strong>：让 AI 只负责逻辑（Logic），工具负责形式（Form）。</p>
+<h3 id="942-pre-commit-hooks">9.4.2 配置 Pre-commit Hooks</h3>
+<p>在 <code>.pre-commit-config.yaml</code> 中配置好格式化工具。</p>
+<p><strong>给 AI 的指令</strong>：</p>
+<blockquote>
+<p>“你不需要关注代码缩进或引号风格。只需输出逻辑正确的代码。在我应用你的补丁后，我会自动运行 linter 修复格式。”</p>
+</blockquote>
+<p>或者，要求 AI 自检：</p>
+<blockquote>
+<p>“在提交任务前，你必须运行 <code>make lint</code>。如果有任何报错，请自行修复，直到命令返回 exit code 0。”</p>
+</blockquote>
+<h3 id="943-gitignore">9.4.3 <code>.gitignore</code> 卫生管理</h3>
+<p>AI 运行代码时经常产生临时垃圾（<code>test_debug.log</code>, <code>temp_data.json</code>, <code>__pycache__</code>）。</p>
+<p><strong>巡检指令</strong>：</p>
+<blockquote>
+<p>“运行 <code>git status</code>。检查是否有任何 Untracked files。如果是临时文件，请将其加入 <code>.gitignore</code>；如果是无用垃圾，请生成删除它们的命令。”</p>
+</blockquote>
+<hr />
+<h2 id="95-pr">9.5 PR 协作模板：让代理写“交接文档”</h2>
+<p>当你准备将 AI 分支合并回主干时，Pull Request (PR) 是最好的审查界面。AI 非常擅长总结自己的工作，利用这一点来生成高质量的文档。</p>
+<h3 id="951-ai-pr-prompt">9.5.1 AI 专用 PR 生成 Prompt</h3>
+<p>不要自己写 PR 描述，运行以下指令：</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># 获取当前分支与 main 的所有差异，喂给 AI</span>
+git<span class="w"> </span>diff<span class="w"> </span>main...HEAD<span class="w"> </span><span class="p">|</span><span class="w"> </span>ai<span class="w"> </span><span class="s2">&quot;基于这些变更，写一份 PR 描述。</span>
+<span class="s2">要求包含：</span>
+
+<span class="s2">1. 变更摘要 (Summary)</span>
+<span class="s2">2. 变更类型 (Type: Bugfix/Feature/Refactor)</span>
+<span class="s2">3. 风险评估 (Risk: Low/Medium/High)</span>
+<span class="s2">4. 验证计划 (Test Plan: 我该运行什么命令来验证？)</span>
+<span class="s2">5. 回滚步骤 (Rollback)&quot;</span>
+</code></pre></div>
+
+<h3 id="952-review-buddy">9.5.2 审查辅助 (Review Buddy)</h3>
+<p>你甚至可以让另一个 AI 模型来 Review 第一个 AI 的代码：</p>
+<blockquote>
+<p>“请扮演一名资深架构师。阅读以下 <code>git diff</code>。指出其中潜在的性能问题、安全漏洞或逻辑死角。不要关注代码风格。”</p>
+</blockquote>
+<hr />
+<h2 id="96">9.6 本章小结</h2>
+<ol>
+<li><strong>隔离开发</strong>：始终在 <code>ai/xxx</code> 分支工作，最后 Squash Merge 回主干。</li>
+<li><strong>原子提交</strong>：一个 Commit 只做一件事，保持 Git 历史清晰可读。</li>
+<li><strong>Patch 交付</strong>：用 <code>.patch</code> 文件作为 AI 与代码库的接口，利用 <code>git apply --check</code> 防御幻觉。</li>
+<li><strong>工具前置</strong>：配置 Pre-commit hooks，不浪费 Token 讨论代码格式。</li>
+<li><strong>自动文档</strong>：让 AI 根据 Diff 自动生成 Commit Message 和 PR 描述。</li>
+</ol>
+<hr />
+<h2 id="97">9.7 练习题</h2>
+<h3 id="basic">基础题 (Basic)</h3>
+<p><strong>Q1. 提交拆分 (Atomic Commits)</strong>
+你的一条指令让 AI “修复登录 Bug 并重构 User 类”。AI 生成了一个包含这两个修改的巨大 Diff。
+请写出一条指令，要求 AI 撤销当前未提交的修改（假设在暂存区），并分两步重新进行。</p>
+<blockquote>
+<p><em>Hint: <code>git reset</code> 配合具体的任务拆解指令。</em></p>
+</blockquote>
+<p><strong>Q2. 补丁应用 (Patch Application)</strong>
+AI 生成了一段代码修复，但你需要先在不修改文件的情况下验证它是否会产生冲突。
+请写出对应的 Git 命令。</p>
+<blockquote>
+<p><em>Hint: <code>git apply</code> 的某个参数。</em></p>
+</blockquote>
+<p><strong>Q3. 垃圾清理 (Hygiene)</strong>
+项目根目录下多了很多 <code>output_01.txt</code>, <code>output_02.txt</code>。
+请写出一条指令，让 AI 清理这些文件并确保以后不再被 git 追踪。</p>
+<blockquote>
+<p><em>Hint: 需要操作 rm 和 .gitignore。</em></p>
+</blockquote>
+<h3 id="challenge">挑战题 (Challenge)</h3>
+<p><strong>Q4. 交互式变基脚本 (Interactive Rebase)</strong>
+你在 <code>ai/feat-x</code> 分支上有 10 个琐碎的提交（"fix", "try again", "oops"）。
+请设计一个 Prompt，让 AI 指导你如何使用 <code>git rebase -i</code> 将这 10 个提交合并为 1 个干净的提交，并重写 Commit Message。</p>
+<blockquote>
+<p><em>Hint: AI 需要解释 vim 界面的操作，或者提供非交互式的 rebase 命令（如 <code>git reset --soft</code>）。</em></p>
+</blockquote>
+<p><strong>Q5. 幻觉防御 (Hallucination Defense)</strong>
+AI 声称修改了 <code>utils.py</code> 的第 50 行，但你的本地文件第 50 行完全是另一回事（AI 的上下文过时了）。<code>git apply</code> 报错。
+请设计一个<strong>自动修复流程</strong>，让 AI 意识到它的上下文过期，并重新获取最新内容进行修改。</p>
+<blockquote>
+<p><em>Hint: 读取文件 -&gt; 喂给 AI -&gt; 再次请求 Patch。</em></p>
+</blockquote>
+<p><strong>Q6. 自动化 Review 机器人</strong>
+编写一个伪代码脚本（或 Makefile 目标），实现：</p>
+<ol>
+<li>获取当前暂存区的 Diff。</li>
+<li>调用 AI 接口进行 Code Review。</li>
+<li>如果 AI 发现 "High Risk" 问题，阻止 <code>git commit</code>。<blockquote>
+<p><em>Hint: 结合 <code>git diff --cached</code> 和简单的 grep/exit code 逻辑。</em></p>
+</blockquote>
+</li>
+</ol>
+<details>
+<summary>点击展开答案解析 (不含代码)</summary>
+<ul>
+<li><strong>Q1 解析</strong>:<ul>
+<li>指令: "请执行 <code>git reset HEAD</code> 取消暂存。然后，先只把修复登录 Bug 的相关代码文件 <code>git add</code> 并提交，信息为 'fix(auth): fix login bug'。接着，再提交 User 类的重构代码。"</li>
+</ul>
+</li>
+<li><strong>Q2 解析</strong>:<ul>
+<li>命令: <code>git apply --check patch_file.diff</code></li>
+</ul>
+</li>
+<li><strong>Q3 解析</strong>:<ul>
+<li>指令: "请删除所有 <code>output_*.txt</code> 文件。然后将 <code>output_*.txt</code> 规则添加到 <code>.gitignore</code> 文件的末尾，并提交这个忽略规则的变更。"</li>
+</ul>
+</li>
+<li><strong>Q4 解析</strong>:<ul>
+<li>Prompt: "我在当前分支有 10 个从 main 分支切出后的提交。请给出命令，利用 <code>git reset --soft</code> 将所有变更回退到暂存区，然后让我用一条规范的消息 'feat: complete implementation of X' 进行一次性提交。" (这种方法比指导 vim 操作 rebase 更稳健)。</li>
+</ul>
+</li>
+<li><strong>Q5 解析</strong>:<ul>
+<li>流程:<ol>
+<li>捕获 <code>git apply</code> 的错误输出（rejected hunks）。</li>
+<li>运行 <code>cat -n utils.py | sed -n '40,60p'</code> 获取真实上下文。</li>
+<li>Prompt: "你的 Patch 应用失败了，因为上下文不匹配。这是 <code>utils.py</code> 第 40-60 行的真实内容。请基于此重新生成 Patch。"</li>
+</ol>
+</li>
+</ul>
+</li>
+<li><strong>Q6 解析</strong>:<ul>
+<li>逻辑:<ol>
+<li><code>DIFF = $(git diff --cached)</code></li>
+<li><code>REVIEW = $(llm "Review this diff for security risks: $DIFF")</code></li>
+<li><code>if echo "$REVIEW" | grep -q "HIGH_RISK"; then exit 1; fi</code></li>
+</ol>
+</li>
+</ul>
+</li>
+</ul>
+</details>
+<hr />
+<h2 id="98-gotchas">9.8 常见陷阱与错误 (Gotchas)</h2>
+<h3 id="1-the-force-push-trap">1. The "Force Push" Trap (强制推送陷阱)</h3>
+<ul>
+<li><strong>现象</strong>：AI 在尝试解决合并冲突或清理历史时，可能会建议 <code>git push -f</code>。</li>
+<li><strong>风险</strong>：如果你在多人协作的分支上执行此操作，会覆盖同事的代码。</li>
+<li><strong>对策</strong>：<strong>绝对禁止</strong> 在 <code>main</code>、<code>develop</code> 或任何共享分支上执行 Force Push。将此规则写入你的 <code>.bashrc</code> 或 <code>.zshrc</code> 做别名拦截。</li>
+</ul>
+<h3 id="2-context-poisoning">2. Context Poisoning (上下文污染)</h3>
+<ul>
+<li><strong>现象</strong>：在一个长对话中，AI 记住了你 20 分钟前修改的代码版本，但你已经在终端里用 <code>git checkout</code> 切换了分支或回滚了代码。AI 基于旧版本继续生成代码。</li>
+<li><strong>对策</strong>：当你在终端进行大幅度的 Git 操作（切换分支、回滚、大量拉取）后，<strong>必须</strong>显式告知 AI，或者开启一个新的会话。</li>
+<li><strong>指令</strong>：<code>"I have switched branches/reset code. Please re-read src/main.py before suggesting changes."</code></li>
+</ul>
+<h3 id="3-the-look-at-me-i-fixed-it-illusion">3. The "Look at me, I fixed it!" Illusion (盲目自信)</h3>
+<ul>
+<li><strong>现象</strong>：AI 声称“修复了冲突”，并直接给出一份它认为正确的文件全量内容。实际上它可能丢掉了 Git 合并标记（<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>），随意选择了一边，或者两边的代码都没留。</li>
+<li><strong>对策</strong>：处理冲突时，要求 AI 输出 <strong>Diff</strong> 而不是全文件；或者最好使用 IDE 的冲突解决工具，只让 AI 解释冲突的原因。</li>
+</ul>
+<h3 id="4-committing-secrets">4. Committing Secrets (密钥泄漏)</h3>
+<ul>
+<li><strong>现象</strong>：AI 为了测试方便，在代码里硬编码了 <code>API_KEY="sk-..."</code> 并提交了。</li>
+<li><strong>对策</strong>：<ol>
+<li>安装 <code>git-secrets</code> 或 <code>trufflehog</code>。</li>
+<li>在 <code>.gitignore</code> 中屏蔽 <code>.env</code>。</li>
+<li><strong>永远</strong>不要把真实 Key 贴给 AI，哪怕是在 Prompt 里（使用占位符 <code>&lt;YOUR_KEY&gt;</code>）。</li>
+</ol>
+</li>
+</ul>
+<h3 id="5-git-lock-confusion">5. Git Lock Confusion</h3>
+<ul>
+<li><strong>现象</strong>：AI 运行脚本出错，残留了 <code>index.lock</code> 文件，导致后续 Git 命令全部失败。AI 会陷入死循环尝试重跑命令。</li>
+<li><strong>对策</strong>：教会 AI 识别 <code>Unable to create '.../.git/index.lock': File exists.</code> 错误，并知道如何（在确认无进程占用后）清理它。</li>
+</ul>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter8.html" class="nav-link prev">← Chapter 08: Makefile (或 Just/Taskfile) —— 把任务变成依赖图与默认入口</a><a href="chapter10.html" class="nav-link next">Chapter 10: 提示词与项目指令管理：把“好指令”变成资产 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

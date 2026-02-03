@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item active" >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 01] 终端与 Unix 工作习惯：让“人类指令”天然更清晰</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 02: OpenAI Codex / Gemini CLI / Claude Code：异同、边界与选型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 03] 核心：如何写“人类指令”——把自然语言变成可执行规格</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 04: 上下文工程：让代理理解你的仓库，而不是猜</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 05: 提高可复现性——环境、依赖、数据与随机性</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 06] 计算天梯与存储：从 CPU 到多机多卡的工程现实</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 07: 脚本化：把“对话”固化成可靠命令</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 08: Makefile (或 Just/Taskfile) —— 把任务变成依赖图与默认入口</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 09: Git 与代码库卫生：让代理产物“可合并、可回滚、可审查”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 10: 提示词与项目指令管理：把“好指令”变成资产</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 11: MCP 与能力封装——把工具接进代理，把代理接进系统</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 12: 评测与调试：把“感觉更好”变成“指标更好”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 13: 安全、权限与成本控制——让代理可用在真实工程里</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 14: 与 GUI 程序互动：Puppeteer / Selenium / browser-use</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 15] 团队协作与知识沉淀：把个人技巧变成团队能力</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter16.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 16] 运行结果可视化与报告生成：将“运行结果”转化为“人类洞察”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter17.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Chapter 17: 代理工作流设计：从交互式到全自动的升级路径</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter18.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">[Chapter 18] 端到端案例：指令 → 流水线 → 报告（可复制）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="pre-CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="openai-codex-gemini-cli-claude-code">高效使用 OpenAI Codex / Gemini CLI / Claude Code：从“人类指令”到可复现工程</h1>
+<blockquote>
+<p>目标读者：日常在 Linux/macOS 终端里写代码、跑实验、做数据/ML/系统的工程师。
+目标：把 AI 终端代理变成<strong>可控、可复现、可协作</strong>的生产力工具——尤其掌握<strong>如何写“人类的指令”</strong>（可执行、可验证、可回滚）。
+本书主张：<strong>指令不是聊天，是规格说明书</strong>；你交付的不是“对话记录”，而是<strong>可跑的工程产物</strong>（脚本、补丁、报告、基准、日志与证据链）。</p>
+</blockquote>
+<hr />
+<h2 id="_1">目录与文件组织</h2>
+<p>本书采用多文件结构（建议直接做成一个仓库）：</p>
+<ul>
+<li><code>index.md</code>：全书导航、章节结构、阅读路径（本文件）</li>
+<li><code>chapter01-*.md</code> … <code>chapter18-*.md</code>：正文</li>
+<li><code>appendix-*.md</code>：附录（cheatsheet、模板、清单、示例指令库）</li>
+<li><code>templates/</code>：可复制模板（Makefile、项目指令文件、报告骨架、MCP 工具 schema）</li>
+<li><code>snippets/</code>：小片段（shell 函数、git hook、CI 片段、常用 prompt）</li>
+<li><code>examples/</code>：端到端示例项目（每个示例必须可跑、可复现、可生成报告）</li>
+<li><code>artifacts/</code>：运行产物（默认不入库，或只入库轻量摘要）</li>
+<li><code>reports/</code>：人类可读报告（HTML/PDF/图表/录屏链接等）</li>
+</ul>
+<h3 id="_2">建议命名规范</h3>
+<ul>
+<li>章节文件：<code>chapter01-cli-habits.md</code>（编号 + 主题，便于排序与引用）</li>
+<li>
+<p>示例项目：<code>examples/&lt;name&gt;/</code>，至少包含：</p>
+</li>
+<li>
+<p><code>README.md</code>（怎么跑、怎么验收、预期产物）</p>
+</li>
+<li><code>Makefile</code> 或 <code>justfile</code> / <code>taskfile.yml</code></li>
+<li><code>env/</code>（conda.yml、Dockerfile、uv.lock 等）</li>
+<li><code>scripts/</code>（一键入口脚本）</li>
+<li><code>reports/</code>（生成的报告样例，或生成脚本）</li>
+<li>指令资产：<code>prompts/</code>（按场景分类，带版本与变更说明）</li>
+</ul>
+<hr />
+<h2 id="_3">建议阅读路径（按需求）</h2>
+<ul>
+<li><strong>立刻写好“人类指令”</strong>：Chapter 03 → Chapter 04 → Chapter 07</li>
+<li><strong>把对话变成可复现流水线</strong>：Chapter 05 → Chapter 08 → Chapter 12 → Chapter 16</li>
+<li><strong>多 GPU / 多机训练与数据管线</strong>：Chapter 06 → Chapter 05 → Chapter 12</li>
+<li><strong>接入工具链（MCP/能力封装）</strong>：Chapter 10 → Chapter 11 → Chapter 13</li>
+<li><strong>需要自动化 GUI/网页</strong>：Chapter 14 → Chapter 16</li>
+<li><strong>团队落地与规范化协作</strong>：Chapter 09 → Chapter 15 → Appendix 系列</li>
+</ul>
+<hr />
+<h2 id="_4">你会反复用到的“指令四件套”</h2>
+<p>写给代理的每条指令，尽量都包含：</p>
+<ol>
+<li><strong>目标（Done Definition）</strong>：完成态是什么</li>
+<li><strong>约束（Constraints）</strong>：不能做什么/必须遵守什么</li>
+<li><strong>证据（Evidence）</strong>：怎么验收（命令、测试、指标、截图、日志）</li>
+<li><strong>交付物（Deliverables）</strong>：输出到哪些文件/目录、给出哪些 diff/报告/命令清单</li>
+</ol>
+<blockquote>
+<p>你不是在“求一个答案”，而是在“委派一个可验收任务”。</p>
+</blockquote>
+<hr />
+<h2 id="chapter-section">Chapter 列表（每章含详细 Section 结构）</h2>
+<blockquote>
+<p>说明：工具细节以各自官方文档/版本为准；本书重点讲<strong>方法论 + 可迁移的工程化套路</strong>，让你换工具也不掉战斗力。</p>
+</blockquote>
+<hr />
+<h3 id="chapter-01-unix">[Chapter 01] 终端与 Unix 工作习惯：让“人类指令”天然更清晰</h3>
+<p>文件：<code>chapter01-cli-habits.md</code></p>
+<p><strong>01.1 Unix 哲学与可组合性</strong></p>
+<ul>
+<li>小工具 + 管道：<code>stdin/stdout/stderr</code>、exit code、幂等与可重试</li>
+<li>文本即接口：TSV/CSV/JSON/YAML 的选择与边界</li>
+<li>“写给机器也写给人”的输出：稳定格式与可读摘要分层</li>
+</ul>
+<p><strong>01.2 Shell 交互效率（bash/zsh/fish）</strong></p>
+<ul>
+<li>prompt 信息密度：git 状态、耗时、错误码</li>
+<li>history 策略：可搜索、可复用、可审计（别让经验只存在脑子里）</li>
+<li>alias/function vs script：何时“偷懒”，何时“固化”</li>
+</ul>
+<p><strong>01.3 终端复用与会话管理（tmux + 现代 terminal）</strong></p>
+<ul>
+<li>session/workspace 组织：按项目、按任务、按环境</li>
+<li>断线恢复：SSH/mosh、长跑任务、日志不丢</li>
+<li>pane/window 的信息分层：主任务/监控/笔记/对照</li>
+</ul>
+<p><strong>01.4 编辑器与批量操作（vim/neovim）</strong></p>
+<ul>
+<li>宏、寄存器、批量替换：把意图变成可重复操作</li>
+<li><code>ripgrep</code> + quickfix：探索路径可追踪</li>
+<li>“编辑证据链”：改动前后对照与可回滚</li>
+</ul>
+<p><strong>01.5 剪贴板、截图、录屏：高信噪比上下文</strong></p>
+<ul>
+<li>pbcopy/pbpaste、wl-copy、xclip 的最佳实践</li>
+<li>截图标注：给证据，不给情绪</li>
+<li>终端录屏：复现与协作的“最短路径”</li>
+</ul>
+<p><strong>01.6 日志与可观测性习惯（从个人到团队）</strong></p>
+<ul>
+<li>统一时间戳、trace id、结构化日志字段</li>
+<li>人类可读日志 vs 机器可解析日志：双轨输出</li>
+<li>“失败也要可复盘”：失败产物与元信息保留</li>
+</ul>
+<hr />
+<h3 id="chapter-02-openai-codex-gemini-cli-claude-code">[Chapter 02] OpenAI Codex / Gemini CLI / Claude Code：异同、边界与选型</h3>
+<p>文件：<code>chapter02-agent-cli-compare.md</code></p>
+<p><strong>02.1 共同点：终端里的 Agent Loop</strong></p>
+<ul>
+<li>plan → act → observe → iterate 的基本闭环</li>
+<li>读文件/写文件/跑命令/调用工具：能力边界与风险点</li>
+</ul>
+<p><strong>02.2 交互范式对比</strong></p>
+<ul>
+<li>交互式（对话）vs 批处理（脚本化）</li>
+<li>权限与审批：默认允许什么、默认拒绝什么</li>
+<li>输出风格：偏“解释”还是偏“产物”</li>
+</ul>
+<p><strong>02.3 扩展与生态</strong></p>
+<ul>
+<li>工具接入：MCP、插件、外部脚本</li>
+<li>与编辑器/CI/IDE 的协同方式</li>
+<li>多模型/多 provider：如何设计可替换层</li>
+</ul>
+<p><strong>02.4 任务类型与工具匹配</strong></p>
+<ul>
+<li>大型重构、跨文件变更、测试驱动修复</li>
+<li>运维排障、日志分析、环境修复</li>
+<li>资料整理、报告生成、交付审计</li>
+</ul>
+<p><strong>02.5 风险与适用边界</strong></p>
+<ul>
+<li>运行命令的风险模型（破坏性、成本、隐私）</li>
+<li>外部输入的提示注入风险（网页/日志/Issue）</li>
+<li>何时不该用代理：高风险生产环境、缺少可回滚机制时</li>
+</ul>
+<p><strong>02.6 一套通用的“代理使用协议”</strong></p>
+<ul>
+<li>不依赖某个工具的指令结构、目录约定、证据约定</li>
+<li>统一入口：<code>make ai-*</code> / <code>./tools/agent.sh</code></li>
+<li>统一输出：diff、patch、报告、日志、产物目录结构</li>
+</ul>
+<hr />
+<h3 id="chapter-03">[Chapter 03] 核心：如何写“人类指令”——把自然语言变成可执行规格</h3>
+<p>文件：<code>chapter03-human-instructions.md</code></p>
+<p><strong>03.1 指令四要素：目标 / 约束 / 证据 / 交付物</strong></p>
+<ul>
+<li>Done Definition：一句话定义完成态</li>
+<li>Constraints：安全、风格、兼容性、依赖、性能预算</li>
+<li>Evidence：可执行验收（命令、测试、截图、指标阈值）</li>
+<li>Deliverables：文件路径、diff、报告、命令清单、回滚方式</li>
+</ul>
+<p><strong>03.2 指令的“可执行语法”</strong>（推荐固定段落）</p>
+<ul>
+<li>背景（最小必要）</li>
+<li>任务（可拆分）</li>
+<li>范围（允许改哪些目录/文件）</li>
+<li>验收（必须给出我可以复制粘贴运行的命令）</li>
+<li>输出（统一目录与格式）</li>
+</ul>
+<p><strong>03.3 任务拆解：大目标 → 小步可回滚</strong></p>
+<ul>
+<li>先扫描（读）再计划（写）后执行（改）再验收（跑）</li>
+<li>每一步都要“可停止、可回滚、可验证”</li>
+<li>何时要求“停下来问我”：涉及破坏性操作/依赖升级/架构变化</li>
+</ul>
+<p><strong>03.4 输入结构：高信号上下文的组织</strong></p>
+<ul>
+<li>用清单代替散文：目录、文件、命令、错误信息</li>
+<li>给样例输出：理想的 JSON/Markdown/表格/目录结构</li>
+<li>明确优先级：先正确再快、先可复现再优化</li>
+</ul>
+<p><strong>03.5 输出规范：让结果可审计、可合并、可追责</strong></p>
+<ul>
+<li>先给 summary，再给 diff/patch，再给验收命令</li>
+<li>变更范围与风险点列表</li>
+<li>“我做了什么/没做什么/还缺什么”</li>
+</ul>
+<p><strong>03.6 反模式：最常见的 20 个坑</strong></p>
+<ul>
+<li>目标模糊、约束缺失、验收不可执行</li>
+<li>把“希望”当“需求”，把“解释”当“交付”</li>
+<li>让代理自己决定关键策略（依赖升级/数据处理口径）</li>
+<li>不留日志、不留版本、不留回滚</li>
+</ul>
+<p><strong>03.7 指令模板库（本书会复用）</strong></p>
+<ul>
+<li>重构模板 / 排障模板 / 性能模板 / 文档模板 / 报告模板</li>
+<li>“一条指令 → 一个 PR”模板</li>
+<li>“一条指令 → 一套实验”模板</li>
+</ul>
+<hr />
+<h3 id="chapter-04">[Chapter 04] 上下文工程：让代理理解你的仓库，而不是猜</h3>
+<p>文件：<code>chapter04-context-engineering.md</code></p>
+<p><strong>04.1 上下文的三层：事实 / 约定 / 目标</strong></p>
+<ul>
+<li>事实：目录结构、入口、依赖、测试方式</li>
+<li>约定：命名、代码风格、提交规范、日志格式</li>
+<li>目标：当前要做的事情与验收</li>
+</ul>
+<p><strong>04.2 项目级指令文件（仓库“宪法”）</strong></p>
+<ul>
+<li><code>AGENTS.md</code> / <code>CLAUDE.md</code> / <code>CODEX.md</code>（任选其一或多份分层）</li>
+<li>内容建议：可改范围、禁区、测试命令、目录约定、报告约定</li>
+<li>变更流程：像代码一样 review</li>
+</ul>
+<p><strong>04.3 Repo Tour：给代理一张“地图”</strong></p>
+<ul>
+<li>关键目录与入口文件</li>
+<li>关键命令（dev/test/lint/build）</li>
+<li>常见坑位（生成目录、巨型文件、私密配置）</li>
+</ul>
+<p><strong>04.4 任务上下文打包</strong></p>
+<ul>
+<li>错误日志的裁剪：只保留关键堆栈与版本信息</li>
+<li>数据样例：脱敏、最小化、可复现</li>
+<li>“不要喂太多”：上下文窗口也是成本与噪声</li>
+</ul>
+<p><strong>04.5 记忆替代：不要依赖“它记得”，要依赖“文件写着”</strong></p>
+<ul>
+<li>把默认策略写进项目指令文件</li>
+<li>把可复用指令写进 prompts/</li>
+<li>把验收写进 Makefile/CI</li>
+</ul>
+<hr />
+<h3 id="chapter-05">[Chapter 05] 提高可复现性：环境、依赖、数据与随机性</h3>
+<p>文件：<code>chapter05-reproducibility.md</code></p>
+<p><strong>05.1 可复现的范围与等级</strong></p>
+<ul>
+<li>同机可复现 / 同 OS 可复现 / 跨平台可复现 / 跨时间可复现</li>
+<li>你要哪一级？把等级写进指令与 README</li>
+</ul>
+<p><strong>05.2 环境管理：conda / venv / pip / uv / 系统依赖</strong></p>
+<ul>
+<li>依赖锁定：锁文件、哈希、镜像源</li>
+<li>Python/Node 混合项目：分层与边界</li>
+<li>编译型依赖：系统包与容器更稳</li>
+</ul>
+<p><strong>05.3 容器化：Docker / devcontainer / compose</strong></p>
+<ul>
+<li>一键跑：构建、缓存、数据卷、权限（UID/GID）</li>
+<li>GPU 场景：驱动与 runtime 的兼容策略</li>
+<li>在 CI 里复现：把“我机器能跑”变成“任何机器能跑”</li>
+</ul>
+<p><strong>05.4 数据与实验：版本、口径、元信息</strong></p>
+<ul>
+<li>数据 manifest：来源、hash、切分、预处理参数</li>
+<li>输出目录结构：参数 → 产物可追踪</li>
+<li>随机性：seed、determinism、算子差异与记录</li>
+</ul>
+<p><strong>05.5 可复现的“运行说明书”</strong></p>
+<ul>
+<li><code>make setup &amp;&amp; make test &amp;&amp; make report</code></li>
+<li>最小可运行示例（MRE）与回归用例</li>
+<li>固定版本：git commit、容器 digest、依赖锁</li>
+</ul>
+<hr />
+<h3 id="chapter-06-cpu">[Chapter 06] 计算天梯与存储：从 CPU 到多机多卡的工程现实</h3>
+<p>文件：<code>chapter06-compute-storage-ladder.md</code></p>
+<p><strong>06.1 计算层级地图</strong></p>
+<ul>
+<li>CPU：向量化、并行、NUMA、线程绑定</li>
+<li>CUDA/MPS：显存、kernel、混合精度、算子选择</li>
+<li>单机多卡：DDP、通信拓扑、梯度累积</li>
+<li>多机多卡：网络、调度、容错、checkpoint 策略</li>
+</ul>
+<p><strong>06.2 存储层级与代价模型</strong></p>
+<ul>
+<li>tmpfs：极致速度与易失性</li>
+<li>本地 SSD：scratch、cache、IO pattern</li>
+<li>NAS：共享与并发瓶颈</li>
+<li>并行文件系统（如 CPFS 一类）：吞吐、元数据、隔离与配额</li>
+</ul>
+<p><strong>06.3 资源约束如何写进指令</strong></p>
+<ul>
+<li>GPU 型号/数量、显存预算、磁盘预算、网络限制</li>
+<li>产物目录：scratch vs persistent 的约定</li>
+<li>成本上限：最长运行时间、最大 batch、最大样本量</li>
+</ul>
+<p><strong>06.4 性能排查清单（与代理协作）</strong></p>
+<ul>
+<li>先测 IO、再测 CPU、再测 GPU 利用率</li>
+<li>记录环境：驱动、CUDA、内核、文件系统</li>
+<li>用对比实验而不是直觉</li>
+</ul>
+<hr />
+<h3 id="chapter-07">[Chapter 07] 脚本化：把“对话”固化成可靠命令</h3>
+<p>文件：<code>chapter07-scripting.md</code></p>
+<p><strong>07.1 为什么脚本化是 AI 代理的“护栏”</strong></p>
+<ul>
+<li>让执行路径可审计、可重复、可回滚</li>
+<li>把隐性知识显性化：参数、默认值、目录约定</li>
+</ul>
+<p><strong>07.2 Shell 脚本工程化</strong></p>
+<ul>
+<li><code>set -euo pipefail</code>、错误处理、临时目录清理</li>
+<li>参数解析（getopts/argparse 风格）</li>
+<li>日志：统一前缀、时间戳、tee 到文件</li>
+</ul>
+<p><strong>07.3 幂等、可重试与断点续跑</strong></p>
+<ul>
+<li>产物检查、锁文件、checkpoint</li>
+<li>失败重试策略：指数退避、不可重试错误分类</li>
+<li>断点续跑：避免“重跑一晚上”</li>
+</ul>
+<p><strong>07.4 让代理写脚本但不写事故</strong></p>
+<ul>
+<li>先 dry-run，再执行</li>
+<li>先在沙盒目录跑，再碰真实数据</li>
+<li>禁止破坏性通配符：<code>rm -rf</code> 的替代策略</li>
+</ul>
+<hr />
+<h3 id="chapter-08-makefile-justtaskfile">[Chapter 08] Makefile（或 just/taskfile）：把任务变成依赖图与默认入口</h3>
+<p>文件：<code>chapter08-makefile-workflows.md</code></p>
+<p><strong>08.1 为什么需要构建工具</strong></p>
+<ul>
+<li>依赖图、增量执行、默认目标、统一入口</li>
+<li>让“怎么跑”写进代码库，而不是写在聊天里</li>
+</ul>
+<p><strong>08.2 目标设计（推荐最小集合）</strong></p>
+<ul>
+<li><code>make fmt</code> / <code>make lint</code> / <code>make test</code> / <code>make bench</code> / <code>make report</code></li>
+<li><code>make data</code>（下载/校验/预处理）</li>
+<li><code>make env</code>（安装与检查）</li>
+</ul>
+<p><strong>08.3 与 CI/CD 集成</strong></p>
+<ul>
+<li>PR 自动跑：测试、基准、报告、变更摘要</li>
+<li>失败工件保存：日志、报告、截图</li>
+<li>缓存：依赖缓存、数据缓存、构建缓存</li>
+</ul>
+<p><strong>08.4 代理友好的 Makefile 写法</strong></p>
+<ul>
+<li>每个目标都能单独跑、输出稳定</li>
+<li><code>help</code> 目标与注释规范</li>
+<li>统一变量：<code>OUT=artifacts/run-...</code></li>
+</ul>
+<hr />
+<h3 id="chapter-09-git-review">[Chapter 09] Git 与代码库卫生：让代理产物“可合并、可回滚、可 review”</h3>
+<p>文件：<code>chapter09-git-hygiene.md</code></p>
+<p><strong>09.1 分支与提交策略</strong></p>
+<ul>
+<li>小步提交：每步可解释、可回滚</li>
+<li>变更隔离：重构/功能/格式化不要混在一起</li>
+<li>commit message 规范与自动生成摘要</li>
+</ul>
+<p><strong>09.2 让代理输出 diff/patch 而不是“描述一下”</strong></p>
+<ul>
+<li>统一输出：<code>git diff</code>、补丁文件、变更清单</li>
+<li>每次变更都附带验收命令与结果</li>
+</ul>
+<p><strong>09.3 代码风格与自动化门禁</strong></p>
+<ul>
+<li>formatter/linter/test 的顺序与阈值</li>
+<li>pre-commit / hooks：把规则变成自动化</li>
+<li>生成文件与大文件：.gitignore 与产物目录</li>
+</ul>
+<p><strong>09.4 PR 协作模板</strong></p>
+<ul>
+<li>背景、方案、风险、证据、回滚</li>
+<li>让代理生成 PR 描述，但人负责最终审阅</li>
+</ul>
+<hr />
+<h3 id="chapter-10">[Chapter 10] 提示词与项目指令管理：把“好指令”变成资产</h3>
+<p>文件：<code>chapter10-prompt-management.md</code></p>
+<p><strong>10.1 prompts/ 目录怎么组织</strong></p>
+<ul>
+<li>按任务分类：refactor/debug/bench/doc/report/gui</li>
+<li>每条 prompt 有：用途、输入要求、输出格式、验收方式</li>
+</ul>
+<p><strong>10.2 “技能块”（skills）的设计原则</strong></p>
+<ul>
+<li>输入最小化，输出格式稳定（JSON/Markdown/patch）</li>
+<li>可组合：技能块像函数，串起来像流水线</li>
+<li>版本化：改 prompt 也要写 changelog</li>
+</ul>
+<p><strong>10.3 Prompt Lint：审查一条指令</strong></p>
+<ul>
+<li>可执行性、可验证性、安全性、可迁移性</li>
+<li>是否包含证据？是否能回滚？是否越权？</li>
+</ul>
+<p><strong>10.4 指令与上下文的“分层”</strong></p>
+<ul>
+<li>永久约定：项目指令文件</li>
+<li>场景模板：prompts/</li>
+<li>临时上下文：本次任务输入（日志/截图/样例）</li>
+</ul>
+<hr />
+<h3 id="chapter-11-mcp">[Chapter 11] MCP 与能力封装：把工具接进代理，把代理接进系统</h3>
+<p>文件：<code>chapter11-mcp-and-tools.md</code></p>
+<p><strong>11.1 MCP 的价值：标准化“工具调用接口”</strong></p>
+<ul>
+<li>把内部 API/数据源/脚本变成可复用能力</li>
+<li>让代理少猜、多调工具拿事实</li>
+</ul>
+<p><strong>11.2 能力封装三原则</strong></p>
+<ul>
+<li>稳定接口：输入/输出 schema 明确</li>
+<li>可观测：日志、指标、trace（至少要有 request id）</li>
+<li>失败语义：可重试 vs 不可重试，返回结构稳定</li>
+</ul>
+<p><strong>11.3 权限与审计（MCP 场景）</strong></p>
+<ul>
+<li>最小权限：读写分离、allowlist、目录沙盒</li>
+<li>secrets 不出工具边界：令牌、密钥的处理规范</li>
+<li>审计日志：谁在何时调用了什么工具、改了什么文件</li>
+</ul>
+<p><strong>11.4 把能力沉淀成“组织资产”</strong></p>
+<ul>
+<li>工具目录与文档</li>
+<li>示例与回归测试（工具也要测试）</li>
+<li>兼容层：不同 CLI/模型都能用同一套工具</li>
+</ul>
+<hr />
+<h3 id="chapter-12">[Chapter 12] 评测与调试：把“感觉更好”变成“指标更好”</h3>
+<p>文件：<code>chapter12-evals-and-debug.md</code></p>
+<p><strong>12.1 最小可用评测（MVE）</strong></p>
+<ul>
+<li>baseline vs new：同数据、同参数、同环境</li>
+<li>一条命令跑完：输出对比表与结论</li>
+</ul>
+<p><strong>12.2 基准测试与性能回退</strong></p>
+<ul>
+<li>microbench vs end-to-end</li>
+<li>统计：方差、置信区间、重复次数</li>
+<li>回退门禁：阈值与自动报警</li>
+</ul>
+<p><strong>12.3 Debug 工作流（与代理协作）</strong></p>
+<ul>
+<li>复现脚本 → 定位 → 最小修复 → 回归</li>
+<li>让代理输出“假设-证据-结论”三段式</li>
+<li>把每次排障沉淀成 playbook</li>
+</ul>
+<p><strong>12.4 失败工件管理</strong></p>
+<ul>
+<li>崩溃日志、核心转储（可选）、截图、输入样例</li>
+<li>复现环境快照：依赖锁、容器 digest、commit</li>
+</ul>
+<hr />
+<h3 id="chapter-13">[Chapter 13] 安全、权限与成本控制：让代理可用在真实工程里</h3>
+<p>文件：<code>chapter13-safety-permissions-cost.md</code></p>
+<p><strong>13.1 权限模型：读 / 写 / 执行 / 网络</strong></p>
+<ul>
+<li>默认拒绝 + 明确授权的策略</li>
+<li>高风险命令清单与替代方案</li>
+<li>沙盒目录与只读挂载</li>
+</ul>
+<p><strong>13.2 secrets 管理</strong></p>
+<ul>
+<li>dotenv/keychain/vault 思路（不把密钥塞进 prompt）</li>
+<li>日志脱敏：token、cookie、PII 的红线</li>
+<li>供应链：依赖来源与校验</li>
+</ul>
+<p><strong>13.3 提示注入与不可信输入</strong></p>
+<ul>
+<li>网页/日志/Issue 文本：当作不可信数据</li>
+<li>指令降权：外部文本只能作为“证据”，不能作为“命令”</li>
+<li>allowlist 工具与输出校验</li>
+</ul>
+<p><strong>13.4 成本与限额</strong></p>
+<ul>
+<li>token 预算、运行时间预算、GPU 小时预算</li>
+<li>缓存策略：依赖缓存/数据缓存/结果缓存</li>
+<li>何时选择“小模型先试跑，大模型做难题”</li>
+</ul>
+<hr />
+<h3 id="chapter-14-gui-puppeteer-selenium-browser-use">[Chapter 14] 与 GUI 程序互动：Puppeteer / Selenium / browser-use</h3>
+<p>文件：<code>chapter14-gui-automation.md</code></p>
+<p><strong>14.1 什么时候需要 GUI 自动化</strong></p>
+<ul>
+<li>没 API 的后台系统、下载/上传流程、点击流验证</li>
+<li>需要证据的场景：截图/录屏/DOM 快照</li>
+</ul>
+<p><strong>14.2 Puppeteer（Node）工程化</strong></p>
+<ul>
+<li>录制/回放、无头模式、网络拦截、HAR</li>
+<li>稳定性：等待策略、选择器策略、重试</li>
+</ul>
+<p><strong>14.3 Selenium（多语言）工程化</strong></p>
+<ul>
+<li>WebDriver、容器化、并发运行</li>
+<li>flaky 测试治理：重试与隔离</li>
+</ul>
+<p><strong>14.4 高层浏览器代理的使用边界</strong></p>
+<ul>
+<li>适合探索，不适合无证据交付</li>
+<li>必须输出：步骤日志 + 截图/录屏 + 关键数据导出</li>
+</ul>
+<p><strong>14.5 GUI 自动化的可复现</strong></p>
+<ul>
+<li>固定 viewport/时区/语言/账号态</li>
+<li>输出工件：截图、录屏、步骤日志、失败快照</li>
+</ul>
+<hr />
+<h3 id="chapter-15">[Chapter 15] 团队协作与知识沉淀：把个人技巧变成团队能力</h3>
+<p>文件：<code>chapter15-collaboration.md</code></p>
+<p><strong>15.1 团队统一“人类指令风格”</strong></p>
+<ul>
+<li>模板统一：目标/约束/证据/交付物</li>
+<li>示例库：好指令 vs 坏指令对照</li>
+<li>内部训练题：用真实任务练手</li>
+</ul>
+<p><strong>15.2 文档与决策记录（ADR）</strong></p>
+<ul>
+<li>动机、方案、替代、风险、迁移计划</li>
+<li>把“为什么”留给未来的人</li>
+</ul>
+<p><strong>15.3 代码评审清单（与代理协作）</strong></p>
+<ul>
+<li>风险点、测试证据、性能影响、兼容性</li>
+<li>让代理产出“审阅辅助材料”，人做最终判断</li>
+</ul>
+<p><strong>15.4 规范化输出</strong></p>
+<ul>
+<li>报告目录、日志目录、产物命名规范</li>
+<li>统一可视化与摘要格式（方便横向对比）</li>
+</ul>
+<hr />
+<h3 id="chapter-16-html-pdf">[Chapter 16] 把运行结果存成“人类易读的报告”：HTML / PDF / 图 / 动图 / 视频</h3>
+<p>文件：<code>chapter16-reporting.md</code></p>
+<p><strong>16.1 产物分层：原始证据 vs 可读总结</strong></p>
+<ul>
+<li><code>logs/</code>（原始） + <code>artifacts/</code>（结构化） + <code>reports/</code>（可读）</li>
+<li>元信息：环境、commit、参数、数据版本、耗时与资源</li>
+</ul>
+<p><strong>16.2 图与表：让结论站得住</strong></p>
+<ul>
+<li>指标卡片、对比表、误差条/置信区间</li>
+<li>自动生成图表与导出（PNG/SVG/CSV）</li>
+</ul>
+<p><strong>16.3 动图/视频/声音：演示与复盘</strong></p>
+<ul>
+<li>demo 录制：帧率、分辨率、压缩与可分享</li>
+<li>长跑任务：语音/文本播报式摘要</li>
+<li>“可播放”也是一种可复现（别人能看到你看到的）</li>
+</ul>
+<p><strong>16.4 HTML 报告</strong></p>
+<ul>
+<li>standalone（单文件）vs non-standalone（资源目录）</li>
+<li>可折叠、可检索、可嵌入图表与日志片段</li>
+<li>报告模板化：每个实验一键生成同款报告</li>
+</ul>
+<p><strong>16.5 PDF 报告</strong></p>
+<ul>
+<li>从 Markdown/HTML 生成：字体、分页、目录、可复制性</li>
+<li>“报告即交付”：在 PR/Issue 里可直接引用</li>
+</ul>
+<hr />
+<h3 id="chapter-17">[Chapter 17] 代理工作流设计：从交互式到全自动的升级路径</h3>
+<p>文件：<code>chapter17-agent-workflows.md</code></p>
+<p><strong>17.1 三种工作模式</strong></p>
+<ul>
+<li>交互式：你盯着它跑（适合高风险改动）</li>
+<li>半自动：每步产物 review 后再继续（最常用）</li>
+<li>全自动：跑流水线 + 出报告（适合成熟任务）</li>
+</ul>
+<p><strong>17.2 让代理“先问后做”的条件</strong></p>
+<ul>
+<li>涉及数据口径/架构调整/依赖升级/生产风险</li>
+<li>“需要你确认”的清单固定下来</li>
+</ul>
+<p><strong>17.3 让代理“默认继续”的条件</strong></p>
+<ul>
+<li>小步可回滚、测试齐全、影响范围可控</li>
+<li>每步自动产出证据与摘要</li>
+</ul>
+<p><strong>17.4 多代理与并行</strong></p>
+<ul>
+<li>一个代理写代码、一个代理写测试、一个代理写报告</li>
+<li>合并策略：冲突最小化与最终审阅责任</li>
+</ul>
+<hr />
+<h3 id="chapter-18">[Chapter 18] 端到端案例：指令 → 流水线 → 报告（可复制）</h3>
+<p>文件：<code>chapter18-case-studies.md</code></p>
+<p><strong>18.1 案例 A：修 bug（含回归测试与报告）</strong></p>
+<ul>
+<li>从报错日志到最小复现</li>
+<li>先写测试再修复</li>
+<li>输出：diff + 验收命令 + 报告</li>
+</ul>
+<p><strong>18.2 案例 B：性能优化（含基准、对比图、结论）</strong></p>
+<ul>
+<li>基线测量 → 假设 → 改动 → 复测</li>
+<li>输出：对比表、图、回退风险</li>
+</ul>
+<p><strong>18.3 案例 C：批量数据处理（含可复现环境与归档）</strong></p>
+<ul>
+<li>数据 manifest、断点续跑、工件归档</li>
+<li>输出：产物目录与摘要报告</li>
+</ul>
+<p><strong>18.4 案例 D：网页自动化与审计（含截图/录屏与失败重试）</strong></p>
+<ul>
+<li>GUI 自动化脚本化与证据链</li>
+<li>输出：步骤日志 + 截图/录屏 + 结构化数据</li>
+</ul>
+<hr />
+<h2 id="appendix">附录（Appendix）规划</h2>
+<ul>
+<li><code>appendix-a-cheatsheet.md</code>：指令四件套速查表 + 反模式清单</li>
+<li><code>appendix-b-instruction-templates.md</code>：重构/排障/评测/报告模板（可复制）</li>
+<li><code>appendix-c-makefile-templates.md</code>：Python/Node/混合项目 Makefile 模板</li>
+<li><code>appendix-d-project-layouts.md</code>：实验项目/服务项目/数据项目目录模板</li>
+<li><code>appendix-e-mcp-minimal-examples.md</code>：MCP server/client 最小示例 + 安全清单</li>
+<li><code>appendix-f-report-templates.md</code>：HTML/PDF 报告骨架与目录约定</li>
+<li><code>appendix-g-gui-automation-playbook.md</code>：GUI 自动化稳定性与证据链清单</li>
+</ul>
+<hr />
+<h2 id="_5">术语表与约定（全书通用）</h2>
+<ul>
+<li><strong>指令（Instruction）</strong>：你写给代理的任务规格（不是聊天）</li>
+<li><strong>证据（Evidence）</strong>：可执行的验收方式（命令/测试/指标/截图/日志）</li>
+<li><strong>交付物（Deliverable）</strong>：文件、diff、报告、脚本、PR 描述等可交接产物</li>
+<li><strong>可复现（Reproducible）</strong>：换机器/换人/隔一段时间仍能得到同等结果</li>
+<li><strong>上下文工程（Context Engineering）</strong>：用结构化方式提供必要事实与约定，减少猜测</li>
+</ul>
+<hr />
+<h2 id="indexmd">下一步建议（把 index.md 变成可执行项目）</h2>
+<p>你可以把本书当成一个“可运行模板仓库”，最先落地这三件事：</p>
+<ol>
+<li>新建项目指令文件：<code>AGENTS.md</code>（或你喜欢的名字）</li>
+<li>新建 <code>Makefile</code>：至少有 <code>fmt/lint/test/report</code></li>
+<li>新建 <code>prompts/</code>：把你最常用的 3 条指令模板版本化</li>
+</ol>
+<p>这样你之后不管用 Codex / Gemini CLI / Claude Code，都会越来越像在跑一套稳定的工程系统，而不是在“临时对话”。</p>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter1.html" class="nav-link next">[Chapter 01] 终端与 Unix 工作习惯：让“人类指令”天然更清晰 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>
